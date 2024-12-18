@@ -9,7 +9,7 @@
 #include "cgi.h"
 #include "ssi.h"
 
-void run_server() {
+[[noreturn]] void run_server() {
     httpd_init();
     ssi_init();
     cgi_init();
@@ -27,12 +27,12 @@ int main() {
     }
     cyw43_arch_enable_sta_mode();
     // this seems to be the best be can do using the predefined `cyw43_pm_value` macro:
-    // cyw43_wifi_pm(&cyw43_state, CYW43_PERFORMANCE_PM);
+    cyw43_wifi_pm(&cyw43_state, CYW43_PERFORMANCE_PM);
     // however it doesn't use the `CYW43_NO_POWERSAVE_MODE` value, so we do this instead:
-    cyw43_wifi_pm(&cyw43_state, cyw43_pm_value(CYW43_NO_POWERSAVE_MODE, 20, 1, 1, 1));
+    // cyw43_wifi_pm(&cyw43_state, cyw43_pm_value(CYW43_NO_POWERSAVE_MODE, 20, 1, 1, 1));
 
     printf("Connecting to WiFi...\n");
-    if (cyw43_arch_wifi_connect_timeout_ms(WIFI_SSID, WIFI_PASSWORD, CYW43_AUTH_WPA2_AES_PSK, 30000)) {
+    if (cyw43_arch_wifi_connect_timeout_ms("ClassicMac", NULL, CYW43_AUTH_OPEN, 30000)) {
         printf("failed to connect.\n");
         return 1;
     } else {
@@ -43,7 +43,7 @@ int main() {
         printf("IP Address: %lu.%lu.%lu.%lu\n", ip_addr & 0xFF, (ip_addr >> 8) & 0xFF, (ip_addr >> 16) & 0xFF, ip_addr >> 24);
     }
     // turn on LED to signal connected
-    cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 1);
+    cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, true);
 
 
     run_server();

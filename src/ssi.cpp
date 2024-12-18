@@ -47,7 +47,7 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
         case 5: /* "state3" */
         case 6: /* "state4" */
         {
-            bool state;
+            bool state = false;
             if(iIndex == 3)
                 state = gpio_get(LED1);
             else if(iIndex == 4)
@@ -69,7 +69,7 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
         case 9:  /* "bg3" */
         case 10: /* "bg4" */
         {
-            bool state;
+            bool state = false;
             if(iIndex == 7)
                 state = gpio_get(LED1);
             else if(iIndex == 8)
