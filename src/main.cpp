@@ -10,11 +10,14 @@
 #include "ssi.h"
 #include "i2c.h"
 
+#define LED_ON cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, true);
+#define LED_OFF cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, false);
+#define MAX_URL_IP_LEN (7 + 16)
 [[noreturn]] void run_server() {
     httpd_init();
     ssi_init();
     cgi_init();
-    printf("Http server initialized.\n");
+    printf("http server initialized.\n");
     // infinite loop for now
     for (;;) {}
 }
@@ -23,7 +26,7 @@ int main() {
     stdio_init_all();
 
     if (cyw43_arch_init()) {
-        printf("failed to initialise\n");
+        printf("Failed to initialise cyw43_arch_init\n");
         return 1;
     }
     cyw43_arch_enable_sta_mode();
@@ -34,18 +37,21 @@ int main() {
 
     printf("Connecting to WiFi...\n");
     if (cyw43_arch_wifi_connect_timeout_ms("ClassicMac", NULL, CYW43_AUTH_OPEN, 30000)) {
-        printf("failed to connect.\n");
+        printf("Failed to connect.\n");
         return 1;
-    } else {
-        printf("Connected.\n");
-
-        extern cyw43_t cyw43_state;
-        auto ip_addr = cyw43_state.netif[CYW43_ITF_STA].ip_addr.addr;
-        printf("IP Address: %lu.%lu.%lu.%lu\n", ip_addr & 0xFF, (ip_addr >> 8) & 0xFF, (ip_addr >> 16) & 0xFF, ip_addr >> 24);
     }
-    // turn on LED to signal connected
-    cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, true);
-
+    printf("Connected.\n");
     setup_i2c();
+
+    const auto ip_addr = cyw43_state.netif[CYW43_ITF_STA].ip_addr.addr;
+    char url_string[MAX_URL_IP_LEN];
+    snprintf(url_string, MAX_URL_IP_LEN, "http://%lu.%lu.%lu.%lu",
+             ip_addr & 0xFF, ip_addr >> 8 & 0xFF,
+             ip_addr >> 16 & 0xFF, ip_addr >> 24);
+
+    printf("URL: %s\n", url_string);
+    screen_write(url_string, 1);
+    screen_write("SSID: " "ClassicMac", 2);
+    LED_ON;
     run_server();
 }
