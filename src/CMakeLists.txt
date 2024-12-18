@@ -21,6 +21,8 @@ add_executable(${PROGRAM_NAME}
         main.cpp
         ssi.cpp
         cgi.cpp
+        i2c.cpp
+        lib/ssd1306/ssd1306.c
         )
 target_compile_definitions(${PROGRAM_NAME} PRIVATE
         WIFI_SSID=\"${WIFI_SSID}\"
@@ -34,6 +36,7 @@ target_link_libraries(${PROGRAM_NAME}
         pico_lwip_http
         pico_stdlib
         hardware_adc
+        hardware_i2c
         )
 
 pico_enable_stdio_usb(${PROGRAM_NAME} TRUE)

@@ -8,6 +8,7 @@
 #include "lwipopts.h"
 #include "cgi.h"
 #include "ssi.h"
+#include "i2c.h"
 
 [[noreturn]] void run_server() {
     httpd_init();
@@ -45,6 +46,6 @@ int main() {
     // turn on LED to signal connected
     cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, true);
 
-
+    setup_i2c();
     run_server();
 }
