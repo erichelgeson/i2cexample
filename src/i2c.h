@@ -12,4 +12,6 @@
 void setup_i2c();
 void display_ip(const char* ip);
 void screen_write(const char* message, int row = 0, int x = 0, bool clear = false);
+void ping_bluescsi();
+bool bluescsi_connect();
 #endif //I2C_H

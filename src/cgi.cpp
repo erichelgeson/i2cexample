@@ -3,6 +3,8 @@
 #include "lwipopts.h"
 #include "cgi.h"
 
+#include <i2c.h>
+
 
 static const tCGI cgi_handlers[] = {
     {
@@ -12,10 +14,17 @@ static const tCGI cgi_handlers[] = {
     {
         /* Html request for "/leds2.cgi" will start cgi_handler_extended */
         "/leds_ext.cgi", cgi_handler_extended
+    },
+    {
+        "/ping_bluescsi.cgi", cgi_handler_ping_bluescsi
     }
 };
 
-
+const char *
+cgi_handler_ping_bluescsi(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    ping_bluescsi();
+    return "/cgi.html";
+}
 
 /* cgi-handler triggered by a request for "/leds.cgi" */
 const char *
@@ -111,7 +120,7 @@ cgi_handler_extended(int iIndex, int iNumParams, char *pcParam[], char *pcValue[
 void
 cgi_init(void)
 {
-    http_set_cgi_handlers(cgi_handlers, 2);
+    http_set_cgi_handlers(cgi_handlers, 3);
 
     for(int i = LED1; i <= LED4; i++){
         gpio_init(i);

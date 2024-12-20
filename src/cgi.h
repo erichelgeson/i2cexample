@@ -10,6 +10,8 @@
 /* initialize the CGI handler */
 void  cgi_init(void);
 
+const char * cgi_handler_ping_bluescsi(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
+
 /* CGI handler for LED control */
 const char * cgi_handler_basic(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
 /* CGI handler for LED control with feedback*/

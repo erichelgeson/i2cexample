@@ -53,5 +53,12 @@ int main() {
     screen_write(url_string, 1);
     screen_write("SSID: " "ClassicMac", 2);
     LED_ON;
+    // while (1) {
+    //     LED_OFF;
+    //     ping_bluescsi();
+    //     sleep_ms(500);
+    //     LED_ON;
+    // }
+
     run_server();
 }
