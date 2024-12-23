@@ -14,192 +14,189 @@ bool g_screen_available = false;
 int g_bluescsi_available = false;
 #include <new>
 
-void print_bluescsi_data() {
-    // if (g_bluescsi_data == NULL) {
-    //     printf("Error: null pointer passed to print_bluescsi_data\n");
-    //     return;
-    // }
+// void print_bluescsi_data() {
+//     // if (g_bluescsi_data == NULL) {
+//     //     printf("Error: null pointer passed to print_bluescsi_data\n");
+//     //     return;
+//     // }
+//
+//     printf("Toolbox API Version: %u\n", g_bluescsi_data.toolbox_api_version);
+//     printf("BlueSCSI Firmware Version: %s\n", g_bluescsi_data.bluescsi_fw_version);
+//
+//     printf("SSID: %s\n", g_bluescsi_data.ssid);
+//     printf("Key: %s\n", g_bluescsi_data.key);
+//
+//     switch (g_bluescsi_data.mode) {
+//         case INITIATOR:
+//             printf("Mode: Initiator\n");
+//             break;
+//         case TARGET:
+//             printf("Mode: Target\n");
+//             break;
+//         case BRIDGE:
+//             printf("Mode: Bridge\n");
+//             break;
+//         default:
+//             printf("Mode: Unknown (%d)\n", g_bluescsi_data.mode);
+//     }
+//
+//     printf("Initiator ID: %u\n", g_bluescsi_data.initiator_id);
+//
+//     printf("\nI2C Devices:\n");
+//     printf("Rotary Encoder Address: 0x%02X\n", g_bluescsi_data.i2c_devices.rotary_encoder_address);
+//     printf("Screen Address: 0x%02X\n", g_bluescsi_data.i2c_devices.screen_address);
+//     printf("Button 1 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button1_address);
+//     printf("Button 2 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button2_address);
+//     printf("Button 3 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button3_address);
+//     printf("Button 4 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button4_address);
+//     printf("Button 5 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button5_address);
+//     printf("Button 6 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button6_address);
+//     printf("Button 7 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button7_address);
+//
+//     printf("\nImages:\n");
+//     for (int i = 0; i < SCSI_DEVICES_NUM; i++) {
+//         const bluescsi_images_t *image = &g_bluescsi_data.images[i];
+//
+//         if (strlen(image->filename) > 0) {
+//             printf("SCSI ID %d:\n", i);
+//             printf("Filename: %s\n", image->filename);
+//             printf("File Size (KB): %u\n", image->file_size_kb);
+//
+//             switch (image->type) {
+//                 case FIXED:
+//                     printf("Type: Fixed\n");
+//                     break;
+//                 case REMOVEABLE:
+//                     printf("Type: Removeable\n");
+//                     break;
+//                 case OPTICAL:
+//                     printf("Type: Optical\n");
+//                     break;
+//                 case FLOPPY_14MB:
+//                     printf("Type: Floppy 14MB\n");
+//                     break;
+//                 case MO:
+//                     printf("Type: MO\n");
+//                     break;
+//                 case SEQUENTIAL:
+//                     printf("Type: Sequential\n");
+//                     break;
+//                 case NETWORK:
+//                     printf("Type: Network\n");
+//                     break;
+//                 case ZIP100:
+//                     printf("Type: Zip100\n");
+//                     break;
+//                 default:
+//                     printf("Type: Unknown (%d)\n", image->type);
+//             }
+//
+//             printf("Quirks: 0x%02X\n", image->quirks);
+//             printf("\n");
+//         }
+//     }
+// }
 
-    printf("Toolbox API Version: %u\n", g_bluescsi_data.toolbox_api_version);
-    printf("BlueSCSI Firmware Version: %s\n", g_bluescsi_data.bluescsi_fw_version);
 
-    printf("SSID: %s\n", g_bluescsi_data.ssid);
-    printf("Key: %s\n", g_bluescsi_data.key);
-
-    switch (g_bluescsi_data.mode) {
-        case INITIATOR:
-            printf("Mode: Initiator\n");
-            break;
-        case TARGET:
-            printf("Mode: Target\n");
-            break;
-        case BRIDGE:
-            printf("Mode: Bridge\n");
-            break;
-        default:
-            printf("Mode: Unknown (%d)\n", g_bluescsi_data.mode);
+void screen_write(const char *message, int row, int x, bool clear) {
+    if (clear) {
+        ssd1306_clear(&ssd1306);
     }
-
-    printf("Initiator ID: %u\n", g_bluescsi_data.initiator_id);
-
-    printf("\nI2C Devices:\n");
-    printf("Rotary Encoder Address: 0x%02X\n", g_bluescsi_data.i2c_devices.rotary_encoder_address);
-    printf("Screen Address: 0x%02X\n", g_bluescsi_data.i2c_devices.screen_address);
-    printf("Button 1 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button1_address);
-    printf("Button 2 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button2_address);
-    printf("Button 3 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button3_address);
-    printf("Button 4 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button4_address);
-    printf("Button 5 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button5_address);
-    printf("Button 6 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button6_address);
-    printf("Button 7 Address: 0x%02X\n", g_bluescsi_data.i2c_devices.button7_address);
-
-    printf("\nImages:\n");
-    for (int i = 0; i < SCSI_DEVICES_NUM; i++) {
-        const bluescsi_images_t *image = &g_bluescsi_data.images[i];
-
-        if (strlen(image->filename) > 0) {
-            printf("SCSI ID %d:\n", i);
-            printf("Filename: %s\n", image->filename);
-            printf("File Size (KB): %u\n", image->file_size_kb);
-
-            switch (image->type) {
-                case FIXED:
-                    printf("Type: Fixed\n");
-                    break;
-                case REMOVEABLE:
-                    printf("Type: Removeable\n");
-                    break;
-                case OPTICAL:
-                    printf("Type: Optical\n");
-                    break;
-                case FLOPPY_14MB:
-                    printf("Type: Floppy 14MB\n");
-                    break;
-                case MO:
-                    printf("Type: MO\n");
-                    break;
-                case SEQUENTIAL:
-                    printf("Type: Sequential\n");
-                    break;
-                case NETWORK:
-                    printf("Type: Network\n");
-                    break;
-                case ZIP100:
-                    printf("Type: Zip100\n");
-                    break;
-                default:
-                    printf("Type: Unknown (%d)\n", image->type);
-            }
-
-            printf("Quirks: 0x%02X\n", image->quirks);
-            printf("\n");
-        }
-    }
-}
-
-
-void screen_write(const char* message, int row, int x, bool clear) {
-  if(clear) {
-    ssd1306_clear(&ssd1306);
-  }
-  ssd1306_draw_string(&ssd1306, x, row * LETTER_HEIGHT, 1, message);
-  ssd1306_show(&ssd1306);
+    ssd1306_draw_string(&ssd1306, x, row * LETTER_HEIGHT, 1, message);
+    ssd1306_show(&ssd1306);
 }
 
 void ping_bluescsi() {
-  uint8_t buffer[] = {0xB1}; // GET FILES b1
-  i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, buffer, sizeof(buffer), true);
-  printf("buffer: %p\n", buffer);
-  // read size first
-  i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, 1, true);
-  const auto size = receive_buffer[0];
-  // read rest of data if available.
-  printf("size: %d\n", size);
-  i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, size - 1, true);
-  for (uint8_t i = 0; i < size - 1; i++) {
-    printf("%c", receive_buffer[i]);
-  }
+    uint8_t buffer[] = {0xB1}; // GET FILES b1
+    i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, buffer, sizeof(buffer), true);
+    printf("buffer: %p\n", buffer);
+    // read size first
+    i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, 1, true);
+    const auto size = receive_buffer[0];
+    // read rest of data if available.
+    printf("size: %d\n", size);
+    i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, size - 1, true);
+    for (uint8_t i = 0; i < size - 1; i++) {
+        printf("%c", receive_buffer[i]);
+    }
 }
 
 void populate_bluescsi_data() {
-  constexpr uint8_t buffer[] = {0xB0}; // GET Metadata
-  // bluescsi_data_t data ={0};
-  i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, buffer, sizeof(buffer), true);
-  printf("sent get metadata");
-  memset(receive_buffer, 0, sizeof(receive_buffer));
-  i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, sizeof(bluescsi_data_t), true);
-    // dump buffer
-    printf("receive_buffer: %p\n", &receive_buffer);
-    for (int i = 0; i < (int)sizeof(bluescsi_data_t) - 1; i++) {
-        printf("%c", receive_buffer[i]);
-    }
-  memcpy(&g_bluescsi_data, receive_buffer, sizeof(bluescsi_data_t));
-    print_bluescsi_data();
+    constexpr uint8_t ping[] = {0xB0}; // GET Metadata
 
-  // strcpy(data->bluescsi_fw_version, "2024.12.01-dev");
-  //
-  // strcpy(data->ssid, "MyWiFiNetwork");
-  // strcpy(data->key, "mysecretpassword123");
-  //
-  // data->i2c_devices.rotary_encoder_address = 0x40;
-  // data->i2c_devices.rotary_encoder_address = 0x40;
-  // data->i2c_devices.screen_address = 0x3C;
-  // data->i2c_devices.button1_address = 0x44;
-  // data->i2c_devices.button2_address = 0x45;
-  // data->i2c_devices.button3_address = 0x46;
-  // data->i2c_devices.button4_address = 0x47;
-  // data->i2c_devices.button5_address = 0x48;
-  // data->i2c_devices.button6_address = 0x49;
-  // data->i2c_devices.button7_address = 0x4A;
-  //
-  // for (int i = 0; i < SCSI_DEVICES_NUM; i++) {
-  //   sprintf(data->images[i].filename, "image_%d.hda", i);
-  //   data->images[i].file_size_kb = 1024 + i * 10; // Example size
-  //   data->images[i].type = FIXED; // Cycle through letters 'h' to 'z'
-  // }
+    constexpr uint8_t cmd[] = {0xB0}; // GET Metadata
+    // bluescsi_data_t data ={0};
+    int response = PICO_ERROR_GENERIC;
+
+    do {
+        response = i2c_write_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, ping, 1, true, make_timeout_time_ms(1000));
+        printf("Searching for a BlueSCSI at 0x%02x.... ping response: %d\n", BLUESCSI_I2C_ADDRESS, response);
+        sleep_ms(1000);
+    } while (response == PICO_ERROR_GENERIC);
+    // Wait for BlueSCSI to boot up
+    sleep_ms(2 * 1000);
+    i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, cmd, sizeof(cmd), true);
+    printf("sent get metadata\n");
+    memset(receive_buffer, 0, sizeof(receive_buffer));
+    do {
+        response = i2c_read_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, sizeof(bluescsi_data_t),
+                                           true, make_timeout_time_ms(1000));
+        printf("response: %d\n", response);
+    } while (response == PICO_ERROR_GENERIC);
+    // dump buffer
+    // printf("receive_buffer: %p\n", &receive_buffer);
+    // for (int i = 0; i < (int)sizeof(bluescsi_data_t) - 1; i++) {
+    //     printf("%c", receive_buffer[i]);
+    // }
+    printf("\n");
+    memcpy(&g_bluescsi_data, receive_buffer, sizeof(bluescsi_data_t));
+    print_bluescsi_data();
 }
 
 /**
 * save settings in flash
 */
 void save_settings(const uint8_t *data) {
-  extern char __flash_binary_end;
-  unsigned int flashAddress = (__flash_binary_end + FLASH_RANGE_SIZE) & 0xfffff000;
-  uint32_t flashOffset = flashAddress - XIP_BASE;
-  printf("Saving settings... flashOffset: %lu\n", flashOffset);
+    extern char __flash_binary_end;
+    unsigned int flashAddress = (__flash_binary_end + FLASH_RANGE_SIZE) & 0xfffff000;
+    uint32_t flashOffset = flashAddress - XIP_BASE;
+    printf("Saving settings... flashOffset: %lu\n", flashOffset);
 
-  uint32_t ints = save_and_disable_interrupts();
-  flash_range_erase(flashOffset, FLASH_RANGE_SIZE);
-  flash_range_program(flashOffset, data, FLASH_RANGE_SIZE);
-  restore_interrupts(ints);
-  printf("Saving settings done\n");
+    uint32_t ints = save_and_disable_interrupts();
+    flash_range_erase(flashOffset, FLASH_RANGE_SIZE);
+    flash_range_program(flashOffset, data, FLASH_RANGE_SIZE);
+    restore_interrupts(ints);
+    printf("Saving settings done\n");
 }
 
 void setup_i2c() {
-  memset(&ssd1306,0,sizeof(ssd1306_t));
-  printf("setup_i2c\n");
-  uint baudrate = i2c_init(I2C_INST, I2C_SPEED);
-  printf("i2c_init() baudrate set to %d\n", baudrate);
-  gpio_set_function(PICO_DEFAULT_I2C_SDA_PIN, GPIO_FUNC_I2C);
-  gpio_set_function(PICO_DEFAULT_I2C_SCL_PIN, GPIO_FUNC_I2C);
-  gpio_pull_up(PICO_DEFAULT_I2C_SDA_PIN);
-  gpio_pull_up(PICO_DEFAULT_I2C_SCL_PIN);
-  // probe for screen/button/bluescsi
-  //  uint8_t buffer[] = {0};
-  //  g_bluescsi_available = i2c_read_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, buffer, 1, true, 50);
-  //  if(g_bluescsi_available != PICO_ERROR_GENERIC) {
-  //    printf("BlueSCSI available at i2c addr: 0x%02x\n", BLUESCSI_I2C_ADDRESS);
-  //  } else {
-  //    printf("BlueSCSI not found at i2c addr: 0x%02x\n", BLUESCSI_I2C_ADDRESS);
-  //  }
-  g_screen_available = ssd1306_init(&ssd1306, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_ADDRESS, I2C_INST);
-  if(g_screen_available) {
-    printf("ssd1306_init succeeded for i2c addr: 0x%02x\n", SCREEN_ADDRESS);
-    screen_write("BlueSCSI Web Toolbox", 0, 0, true);
-//    save_settings((const uint8_t*)&g_bluescsi_data);
-  } else {
-    printf("ssd1306_init failed for i2c addr: 0x%02x\n", g_bluescsi_data.i2c_devices.screen_address);
-  }
-    sleep_ms(1000*2);
+    memset(&ssd1306, 0, sizeof(ssd1306_t));
+    printf("setup_i2c\n");
+    uint baudrate = i2c_init(I2C_INST, I2C_SPEED);
+    printf("i2c_init() baudrate set to %d\n", baudrate);
+    gpio_set_function(PICO_DEFAULT_I2C_SDA_PIN, GPIO_FUNC_I2C);
+    gpio_set_function(PICO_DEFAULT_I2C_SCL_PIN, GPIO_FUNC_I2C);
+    gpio_pull_up(PICO_DEFAULT_I2C_SDA_PIN);
+    gpio_pull_up(PICO_DEFAULT_I2C_SCL_PIN);
+    g_screen_available = ssd1306_init(&ssd1306, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_ADDRESS, I2C_INST);
+    if (g_screen_available) {
+        screen_write("BlueSCSI Web Toolbox", 0, 0, true);
+        screen_write("Looking for BlueSCSI", 1, 0);
+    }
     populate_bluescsi_data();
+
+    if (!g_screen_available || SCREEN_ADDRESS != g_bluescsi_data.i2c_devices.screen_address) {
+        printf("Screen Address changed\n");
+        ssd1306_deinit(&ssd1306);
+        g_screen_available = ssd1306_init(&ssd1306, SCREEN_WIDTH, SCREEN_HEIGHT,
+                                          g_bluescsi_data.i2c_devices.screen_address, I2C_INST);
+    }
+    if (g_screen_available) {
+        printf("ssd1306_init succeeded for i2c addr: 0x%02x\n", SCREEN_ADDRESS);
+        screen_write("BlueSCSI Web Toolbox", 0, 0, true);
+        screen_write("Connecting to WiFi...", 1, 0);
+        //    save_settings((const uint8_t*)&g_bluescsi_data);
+    } else {
+        printf("ssd1306_init failed for i2c addr: 0x%02x\n", g_bluescsi_data.i2c_devices.screen_address);
+    }
 }

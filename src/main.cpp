@@ -12,7 +12,7 @@
 
 #define LED_ON cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, true);
 #define LED_OFF cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, false);
-#define MAX_URL_IP_LEN (7 + 16)
+#define MAX_URL_IP_LEN 70
 [[noreturn]] void run_server() {
     httpd_init();
     ssi_init();
@@ -35,30 +35,28 @@ int main() {
     // however it doesn't use the `CYW43_NO_POWERSAVE_MODE` value, so we do this instead:
     // cyw43_wifi_pm(&cyw43_state, cyw43_pm_value(CYW43_NO_POWERSAVE_MODE, 20, 1, 1, 1));
 
+    setup_i2c();
+
     printf("Connecting to WiFi...\n");
-    if (cyw43_arch_wifi_connect_timeout_ms("ClassicMac", NULL, CYW43_AUTH_OPEN, 30000)) {
+    if (cyw43_arch_wifi_connect_timeout_ms(g_bluescsi_data.ssid, g_bluescsi_data.key, CYW43_AUTH_OPEN, 30000)) {
         printf("Failed to connect.\n");
         return 1;
     }
     printf("Connected.\n");
-    setup_i2c();
 
     const auto ip_addr = cyw43_state.netif[CYW43_ITF_STA].ip_addr.addr;
-    char url_string[MAX_URL_IP_LEN];
-    snprintf(url_string, MAX_URL_IP_LEN, "http://%lu.%lu.%lu.%lu",
+    char char_buffer[70];
+    snprintf(char_buffer, MAX_URL_IP_LEN, "http://%lu.%lu.%lu.%lu",
              ip_addr & 0xFF, ip_addr >> 8 & 0xFF,
              ip_addr >> 16 & 0xFF, ip_addr >> 24);
 
-    printf("URL: %s\n", url_string);
-    screen_write(url_string, 1);
-    screen_write("SSID: " "ClassicMac", 2);
+    printf("URL: %s\n", char_buffer);
+    screen_write("BlueSCSI Toolbox Web", 0, 0, true);
+    screen_write(char_buffer, 1);
+    snprintf(char_buffer, MAX_URL_IP_LEN, "SSID: %s", g_bluescsi_data.ssid);
+    screen_write(char_buffer, 2);
     LED_ON;
-    // while (1) {
-    //     LED_OFF;
-    //     ping_bluescsi();
-    //     sleep_ms(500);
-    //     LED_ON;
-    // }
+
 
     run_server();
 }
