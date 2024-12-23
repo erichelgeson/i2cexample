@@ -24,10 +24,39 @@ void screen_write(const char* message, int row = 0, int x = 0, bool clear = fals
 void ping_bluescsi();
 bool bluescsi_connect();
 
+typedef enum
+{
+    FIXED,
+    REMOVEABLE,
+    OPTICAL,
+    FLOPPY_14MB,
+    MO,
+    SEQUENTIAL,
+    NETWORK,
+    ZIP100,
+} bluescsi_drive_type_t;
+
+typedef enum
+{
+    QUIRKS_NONE = 0,
+    QUIRKS_APPLE = 1,
+    QUIRKS_OMTI = 2,
+    QUIRKS_XEBEC = 4,
+    QUIRKS_VMS = 8,
+    QUIRKS_X68000 = 16,
+} bluescsi_quirks_t;
+
+typedef enum {
+    INITIATOR = 0,
+    TARGET = 1,
+    BRIDGE = 2,
+} bluescsi_mode_t;
+
 typedef struct {
     char filename[MAX_FILENAME_LEN];
     unsigned int file_size_kb;
-    uint8_t type; /** fixed, cd, etc */
+    bluescsi_drive_type_t type; /** fixed, cd, etc */
+    bluescsi_quirks_t quirks;
     uint8_t reserved[8];
 } bluescsi_images_t;
 
@@ -48,7 +77,9 @@ typedef struct {
     char bluescsi_fw_version[MAX_FILENAME_LEN]{}; /**< 2024.12.01-dev\0 >*/
     char ssid[64]{};
     char key[64]{};
-    char mode{}; /** initiator, target, bridge, etc. */
+    bluescsi_mode_t mode{}; /** initiator, target, bridge, etc. */
+    uint8_t initiator_id = 7;
+    // TODO: byte/bits for bools, eg: is debug set
     uint8_t reserved[16]{};
     bluescsi_i2c_devices_t i2c_devices;
     bluescsi_images_t images[SCSI_DEVICES_NUM]{};
@@ -57,5 +88,7 @@ typedef struct {
 // void foo() { // 780
 //   const int foobar = sizeof(bluescsi_data_t);
 // }
+
+inline bluescsi_data_t g_bluescsi_data = {0};
 
 #endif //I2C_H

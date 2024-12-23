@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>BlueSCSI Toolbox - Web Edition</title>
+        <style>
+            body {
+                background-color: black;
+                color: white;
+                text-decoration: none;
+                --a-visited-color: white;
+            }
+            th,
+            td {
+                border: 1px solid rgb(160 160 160);
+                padding: 8px 10px;
+            }
+
+            td:last-of-type {
+                text-align: center;
+            }
+
+            tbody > tr:nth-of-type(even) {
+                background-color: gray;
+                color: black;
+            }
+            tbody > tr:nth-of-type(odd) {
+                background-color: lightgray;
+                color: black;
+            }
+            a {
+                color: #0051FFFF;
+                text-decoration: none;
+
+            }
+            a:visited {
+                color: #0051FFFF;
+            }
+            a:hover {
+                color:#0051FFFF;
+                text-decoration: underline;
+            }
+        </style>
+    </head>
+    <body>
+    <div>
+        <img src="img.png" alt="BlueSCSI Logo"/>
+        <h2>Toolbox - Web Edition</h2>
+        <pre>BlueSCSI v2 Pico 2 - <!--#version--> SSID: <!--#ssid--></pre>
+        <br/>
+        <br/>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>File</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!--#tableid0-->
+        <!--#tableid1-->
+        <!--#tableid2-->
+        <!--#tableid3-->
+        <!--#tableid4-->
+        <!--#tableid5-->
+        <!--#tableid6-->
+        </tbody>
+    </table>
+    <ul>
+        <li><a href="/">Create Device</a></li>
+        <li><a href="/">Last Logs</a></li>
+        <li><a href="/">Enable Debug</a></li>
+        <li><a href="/">Update Firmware</a></li>
+        <li><a href="/">Restart</a></li>
+    </ul>
+    <a href="https://bluescsi.com/docs/">BlueSCSI Documentation</a>
+<!--        <a href="/ssi.shtml">&nbsp;List Images</a><br>-->
+<!--        <a href="/cgi.html">&nbsp;Eject CD </a><br>-->
+<!--        <a href="/ssi_cgi.shtml">&nbsp;Some other Cool thing </a><br>-->
+   </body>
+</html>
