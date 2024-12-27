@@ -11,6 +11,7 @@
 void  cgi_init(void);
 
 const char * cgi_handler_ping_bluescsi(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
+const char * cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
 
 /* CGI handler for LED control */
 const char * cgi_handler_basic(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);

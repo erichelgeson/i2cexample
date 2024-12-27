@@ -98,12 +98,20 @@ int g_bluescsi_available = false;
 // }
 
 
-void screen_write(const char *message, int row, int x, bool clear) {
+void screen_write(const char *message, const int row, const int x, const bool clear) {
     if (clear) {
         ssd1306_clear(&ssd1306);
     }
     ssd1306_draw_string(&ssd1306, x, row * LETTER_HEIGHT, 1, message);
     ssd1306_show(&ssd1306);
+}
+
+void bluescsi_i2c_eject(const uint8_t scsi_id) {
+    printf("BlueSCSI_i2c_eject called\n");
+    uint8_t cmd[] = {0xB2, scsi_id}; // eject id
+    i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, cmd, sizeof(cmd), true);
+    printf("i2c_write_blocking called\n");
+    populate_bluescsi_data();
 }
 
 void ping_bluescsi() {
@@ -140,17 +148,17 @@ void populate_bluescsi_data() {
     memset(receive_buffer, 0, sizeof(receive_buffer));
     do {
         response = i2c_read_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, sizeof(bluescsi_data_t),
-                                           true, make_timeout_time_ms(1000));
+                                           true, make_timeout_time_ms(5000));
         printf("response: %d\n", response);
-    } while (response == PICO_ERROR_GENERIC);
+    } while (response != sizeof(bluescsi_data_t));
     // dump buffer
-    // printf("receive_buffer: %p\n", &receive_buffer);
-    // for (int i = 0; i < (int)sizeof(bluescsi_data_t) - 1; i++) {
-    //     printf("%c", receive_buffer[i]);
-    // }
+    printf("receive_buffer: %p\n", &receive_buffer);
+    for (int i = 0; i < (int)sizeof(bluescsi_data_t) - 1; i++) {
+        printf("%c", receive_buffer[i]);
+    }
     printf("\n");
     memcpy(&g_bluescsi_data, receive_buffer, sizeof(bluescsi_data_t));
-    print_bluescsi_data();
+    // print_bluescsi_data();
 }
 
 /**

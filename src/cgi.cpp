@@ -8,6 +8,9 @@
 
 static const tCGI cgi_handlers[] = {
     {
+        "/eject.cgi", cgi_handler_bluescsi_eject_cd
+    },
+    {
         /* Html request for "/leds.cgi" will start cgi_handler_basic */
         "/leds.cgi", cgi_handler_basic
     },
@@ -19,6 +22,24 @@ static const tCGI cgi_handlers[] = {
         "/ping_bluescsi.cgi", cgi_handler_ping_bluescsi
     }
 };
+
+
+const char *
+cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    int i = 0;
+    printf("iNumParams: %d\n", iNumParams);
+    for (i = 0; i < iNumParams; i++) {
+        /* check if parameter is "scsiid" */
+        if (strcmp(pcParam[i] , "scsiid") == 0) {
+            /* look ar argument to find which led to turn on */
+            auto scsi_id = (uint8_t)atoi(pcValue[i]);
+            printf("Eject cgi handler with ID: %d\n", scsi_id);
+            bluescsi_i2c_eject(scsi_id);
+        }
+    }
+
+    return "/index.shtml";
+}
 
 const char *
 cgi_handler_ping_bluescsi(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
