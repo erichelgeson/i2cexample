@@ -133,11 +133,28 @@ void ping_bluescsi() {
 #define I2C_OPTION_REFRESH_ALL 0x00
 #define I2C_OPTION_REFRESH_IMAGES 0x01
 #define I2C_OPTION_REFRESH_I2C_DEVICES 0x02
-
+#define I2C_CMD_BLUESCSI_DRIVE_ENABLEDISABLE_0xB1 0xB1
 #define I2C_TIMEOUT (5 * 1000)
-void populate_bluescsi_data() {
-    constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
+constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 
+void bluescsi_drive_enable_disable(uint8_t scsi_id, const bool enable) {
+    if (enable) {
+        scsi_id |= 10000000;
+    }
+    uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_DRIVE_ENABLEDISABLE_0xB1,
+        scsi_id, // scsi id, n/a
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+    printf("sent get bluescsi_drive_enable_disable for %d - %s\n", scsi_id, enable ? "enabled" : "disabled");
+}
+
+void populate_bluescsi_data() {
     constexpr uint8_t cmd[10] = {
         I2C_CMD_BLUESCSI_STATUS_0xB0,
         0x00, // scsi id, n/a
