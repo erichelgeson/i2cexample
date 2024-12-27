@@ -134,7 +134,7 @@ void ping_bluescsi() {
 #define I2C_OPTION_REFRESH_IMAGES 0x01
 #define I2C_OPTION_REFRESH_I2C_DEVICES 0x02
 
-
+#define I2C_TIMEOUT (5 * 1000)
 void populate_bluescsi_data() {
     constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 
@@ -146,16 +146,16 @@ void populate_bluescsi_data() {
     };
     int response;
     do {
+        sleep_ms(1000);
         response = i2c_write_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, ping, 1, true, make_timeout_time_ms(1000));
         printf("Searching for a BlueSCSI at 0x%02x.... ping response: %d\n", BLUESCSI_I2C_ADDRESS, response);
-        sleep_ms(1000);
     } while (response == PICO_ERROR_GENERIC);
 
     i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, cmd, sizeof(cmd), true);
     printf("sent get metadata\n");
     do {
         response = i2c_read_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, reinterpret_cast<uint8_t *>(&g_bluescsi_data), sizeof(bluescsi_data_t),
-                                           true, make_timeout_time_ms(5000));
+                                           true, make_timeout_time_ms(I2C_TIMEOUT));
         printf("response: %d\n", response);
     } while (response != sizeof(bluescsi_data_t));
     // dump buffer
