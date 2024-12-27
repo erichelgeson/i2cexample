@@ -130,7 +130,7 @@ void ping_bluescsi() {
 }
 
 void populate_bluescsi_data() {
-    constexpr uint8_t ping[] = {0xB0}; // GET Metadata
+    constexpr uint8_t ping[] = {0x00}; // Ping
 
     constexpr uint8_t cmd[] = {0xB0}; // GET Metadata
     // bluescsi_data_t data ={0};

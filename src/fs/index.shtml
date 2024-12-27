@@ -45,7 +45,7 @@
     <div>
         <img src="img.png" alt="BlueSCSI Logo"/>
         <h2>Toolbox - Web Edition</h2>
-        <pre>BlueSCSI v2 Pico 2 - <!--#version--> SSID: <!--#ssid--></pre>
+        <pre>BlueSCSI v2 Pico 2 - <!--#version--> SSID: <!--#ssid--> SD Free: <!--#freemb--></pre>
         <br/>
         <br/>
     </div>

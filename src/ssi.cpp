@@ -57,7 +57,7 @@ const char * quirksToChar(int quirks)
 // max length of the tags defaults to be 8 chars
 // LWIP_HTTPD_MAX_TAG_NAME_LEN
 const char * __not_in_flash("httpd") ssi_example_tags[] = {
-    "Hello",    // 0
+    "freemb",    // 0
     "counter",  // 1
     "voltage",     // 2
     "state1",   // 3
@@ -87,8 +87,8 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
     bluescsi_images_t image = {0};
 
     switch (iIndex) {
-        case 0: /* "Hello" */
-            printed = snprintf(pcInsert, iInsertLen, "Hello user number %d!", rand());
+        case 0: /* "freemb" */
+            printed = snprintf(pcInsert, iInsertLen, "%dMB", g_bluescsi_data.free_space_mb);
             break;
         case 1: /* "counter" */
         {
@@ -192,7 +192,7 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
             }
             break;
         case 19:
-            printed = sniprintf(pcInsert, iInsertLen, "%s", g_bluescsi_data.ssid);
+            printed = snprintf(pcInsert, iInsertLen, "%s", g_bluescsi_data.ssid);
             break;
         default: /* unknown tag */
             printed = 0;
