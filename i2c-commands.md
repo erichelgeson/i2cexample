@@ -75,7 +75,7 @@ Client Resp len: Fixed: 1 byte bool
 > Given a non-fixed disk device, eject the current media.
 ```
 CMD: I2C_CMD_BLUESCSI_EJECT_0xB3
-Option: Eject 1
+Option: n/a
 SCSI ID: 0x01
 Server Send len: Fixed 0
 Client Resp len: None.

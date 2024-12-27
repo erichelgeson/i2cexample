@@ -114,28 +114,54 @@ void bluescsi_i2c_eject(const uint8_t scsi_id) {
     populate_bluescsi_data();
 }
 
-void ping_bluescsi() {
-    uint8_t buffer[] = {0xB1}; // GET FILES b1
-    i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, buffer, sizeof(buffer), true);
-    printf("buffer: %p\n", buffer);
-    // read size first
-    i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, 1, true);
-    const auto size = receive_buffer[0];
-    // read rest of data if available.
-    printf("size: %d\n", size);
-    i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, size - 1, true);
-    for (uint8_t i = 0; i < size - 1; i++) {
-        printf("%c", receive_buffer[i]);
-    }
-}
+// void ping_bluescsi() {
+//     uint8_t buffer[] = {0xB1}; // GET FILES b1
+//     i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, buffer, sizeof(buffer), true);
+//     printf("buffer: %p\n", buffer);
+//     // read size first
+//     i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, 1, true);
+//     const auto size = receive_buffer[0];
+//     // read rest of data if available.
+//     printf("size: %d\n", size);
+//     i2c_read_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, receive_buffer, size - 1, true);
+//     for (uint8_t i = 0; i < size - 1; i++) {
+//         printf("%c", receive_buffer[i]);
+//     }
+// }
 #define I2C_CMD_PING 0x00
 #define I2C_CMD_BLUESCSI_STATUS_0xB0 0xB0
 #define I2C_OPTION_REFRESH_ALL 0x00
 #define I2C_OPTION_REFRESH_IMAGES 0x01
 #define I2C_OPTION_REFRESH_I2C_DEVICES 0x02
 #define I2C_CMD_BLUESCSI_DRIVE_ENABLEDISABLE_0xB1 0xB1
+#define I2C_CMD_BLUESCSI_DRIVE_EJECT_0xB3 0xB3
 #define I2C_TIMEOUT (5 * 1000)
+#define SCSI_ID_MASK 0x7F
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
+
+/**
+ * Ejects the current media and the next media is inserted.
+ * Can be called for any type except FIXED or NETWORK
+ * @param scsi_id SCSI ID of the removable device.
+ */
+void bluescsi_drive_eject(const uint8_t scsi_id) {
+    auto type = g_bluescsi_data.images[scsi_id].type;
+    if (type == FIXED || type == NETWORK) {
+        printf("Can not eject FIXED or NETWORK devices.\n");
+        return;
+    }
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_DRIVE_EJECT_0xB3,
+        scsi_id, // scsi id, n/a
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+    printf("sent get bluescsi_drive_eject for %d\n", scsi_id);
+}
 
 void bluescsi_drive_enable_disable(uint8_t scsi_id, const bool enable) {
     if (enable) {
@@ -151,7 +177,7 @@ void bluescsi_drive_enable_disable(uint8_t scsi_id, const bool enable) {
         cmd,
         sizeof(cmd),
         true);
-    printf("sent get bluescsi_drive_enable_disable for %d - %s\n", scsi_id, enable ? "enabled" : "disabled");
+    printf("sent get bluescsi_drive_enable_disable for %d - %s\n", (scsi_id & SCSI_ID_MASK), enable ? "enabled" : "disabled");
 }
 
 void populate_bluescsi_data() {
