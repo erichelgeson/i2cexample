@@ -22,6 +22,7 @@ add_executable(${PROGRAM_NAME}
         ssi.cpp
         cgi.cpp
         i2c.cpp
+        mdns.cpp
         lib/ssd1306/ssd1306.c
         )
 target_compile_definitions(${PROGRAM_NAME} PRIVATE
@@ -34,6 +35,7 @@ target_include_directories(${PROGRAM_NAME} PRIVATE
 target_link_libraries(${PROGRAM_NAME}
         pico_cyw43_arch_lwip_threadsafe_background
         pico_lwip_http
+        pico_lwip_mdns
         pico_stdlib
         hardware_adc
         hardware_i2c

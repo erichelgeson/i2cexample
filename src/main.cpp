@@ -15,6 +15,7 @@
 #include "cgi.h"
 #include "ssi.h"
 #include "i2c.h"
+#include "mdns.h"
 
 #define LED_ON cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, true);
 #define LED_OFF cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, false);
@@ -49,6 +50,8 @@ int main() {
         return 1;
     }
     printf("Connected.\n");
+
+    setup_mdns();
 
     const auto ip_addr = cyw43_state.netif[CYW43_ITF_STA].ip_addr.addr;
     char char_buffer[70];
