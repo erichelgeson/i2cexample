@@ -172,9 +172,50 @@ void bluescsi_drive_eject(const uint8_t scsi_id) {
     printf("sent bluescsi_drive_eject for %d\n", scsi_id);
 }
 
+#define OPTION1_TRUE 10000000
+
+void bluescsi_ini(uint8_t *buf, size_t len, bool save) {
+    uint8_t cdb_1 = 0x00;
+    if (save) {
+        cdb_1 |= OPTION1_TRUE;
+        printf("sent bluescsi_ini for save");
+    } else {
+        printf("sent bluescsi_ini for view");
+    }
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_INI_0xB4,
+        cdb_1,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+
+    if (save) {
+        auto size_to_send = strlen((const char*)buf);
+        printf("sent bluescsi_ini for save %d\n", size_to_send);
+        i2c_write_blocking(I2C_INST,
+         BLUESCSI_I2C_ADDRESS,
+         buf,
+         4096,
+         true);
+    } else {
+        printf("read bluescsi_ini for view");
+        i2c_read_blocking_until(I2C_INST,
+         BLUESCSI_I2C_ADDRESS,
+         buf,
+         4096,
+         true, make_timeout_time_ms(10000));
+        size_t ini_len = strlen((char*)(buf));
+        printf("ini_len = %d\n", ini_len);
+    }
+}
+
 void bluescsi_drive_enable_disable(uint8_t scsi_id, const bool enable) {
     if (enable) {
-        scsi_id |= 10000000;
+        scsi_id |= OPTION1_TRUE;
     }
     const uint8_t cmd[10] = {
         I2C_CMD_BLUESCSI_DRIVE_ENABLEDISABLE_0xB1,
@@ -189,11 +230,11 @@ void bluescsi_drive_enable_disable(uint8_t scsi_id, const bool enable) {
     printf("sent get bluescsi_drive_enable_disable for %d - %s\n", (scsi_id & SCSI_ID_MASK), enable ? "enabled" : "disabled");
 }
 
-void populate_bluescsi_data() {
-    constexpr uint8_t cmd[10] = {
+void populate_bluescsi_data(const uint8_t refresh_type) {
+    const uint8_t cmd[10] = {
         I2C_CMD_BLUESCSI_STATUS_0xB0,
         0x00, // scsi id, n/a
-        I2C_OPTION_REFRESH_ALL,
+        refresh_type,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     };
     int response;
@@ -222,6 +263,15 @@ void populate_bluescsi_data() {
         while (true)
             ;
     }
+    uint8_t buffer[4096] = {0};
+    bluescsi_ini(buffer, 4096, false); //view
+    printf("BlueSCSI INI: \n");
+    for (const unsigned char i : buffer) {
+        printf("%c", i);
+    }
+    printf("\n");
+    buffer[3] = 'q';
+    bluescsi_ini(buffer, 4096, true); // save
 }
 
 /**

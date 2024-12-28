@@ -44,7 +44,7 @@ void display_ip(const char* ip);
 void screen_write(const char* message, int row = 0, int x = 0, bool clear = false);
 void ping_bluescsi();
 void bluescsi_drive_eject(uint8_t scsi_id);
-void populate_bluescsi_data();
+void populate_bluescsi_data(uint8_t refresh_type = I2C_OPTION_REFRESH_ALL);
 bool bluescsi_connect();
 
 typedef enum {
