@@ -99,26 +99,26 @@ SCSI ID: n/a
 CMD: I2C_CMD_BLUESCSI_LOG_0xB5
 Option: n/a
 SCSI ID: n/a
-Server Send len: Fixed 0
+Server Send len: None
 Client Resp len: Fixed 0x1000 // 4k buffer
 ```
 ### Restart the device/Restart to bootloader
 ```
-CMD: I2C_CMD_BLUESCSI_REBOOT_0xB5
+CMD: I2C_CMD_BLUESCSI_REBOOT_0xB6
 Option: 0 Normal/ 1 Bootloader
 SCSI ID: n/a
-Server Send len: Fixed 0
+Server Send len: None
 Client Resp len: None
 ```
 ### Create blank drive
 > Given the file size, create a Fixed disk type of the size given. HD<SCSI_ID> <Size>MB.hda
 > User may rename it after creation.
 ```
-CMD: I2C_CMD_BLUESCSI_CREATE_DRIVE_0xB6
+CMD: I2C_CMD_BLUESCSI_CREATE_DRIVE_0xB7
 Option: n/a
 SCSI ID: 0x01
 Option1: 2 bytes - size in mb: 0x8000 max
-Server Send len: Fixed 0
+Server Send len: None
 Client Resp len: Fixed: 1 byte bool
 ```
 ### enable/disable debug

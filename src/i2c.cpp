@@ -172,6 +172,26 @@ void bluescsi_drive_eject(const uint8_t scsi_id) {
     printf("sent bluescsi_drive_eject for %d\n", scsi_id);
 }
 
+void bluescsi_restart(bool to_bootloader) {
+    uint8_t cdb_1 = 0x00;
+    if (to_bootloader) {
+        cdb_1 |= OPTION1_TRUE;
+        printf("sent bluescsi_restart to bootloader");
+    } else {
+        printf("sent bluescsi_restart normal");
+    }
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_RESTART_0xB6,
+        cdb_1,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+}
+
 void bluescsi_log(uint8_t *buf) {
     const uint8_t cmd[10] = {
         I2C_CMD_BLUESCSI_LOG_0xB5,
