@@ -1,4 +1,4 @@
-set(PROGRAM_NAME pico_w_webserver)
+set(PROGRAM_NAME BlueSCSI-Toolbox-Web)
 
 set(MAKE_FS_DATA_SCRIPT ${CMAKE_CURRENT_LIST_DIR}/external/makefsdata)
 

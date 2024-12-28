@@ -29,14 +29,20 @@ If not you may access it via IP. You may need to connect the BlueSCSI Web Toolbo
 
 ### Known Issues and coming features
 
-* Bug: Logs are truncated
+* Bug: Displayed logs are truncated
 * Bug: Create Drive does not check free space
 * Bug: Create Drive images are not zeroed out or formatted
 * Bug: Unable to re-enable images (only disable)
 * Bug: Free Space is reported incorrectly
 * Feature: Log IP address to BlueSCSI log file for easier access
 * Continue to polish UI.
-
+* Feature: Generic file management in UI (backend done)
+* Feature: Upload small files to the BlueSCSI SD card.
+  * Note: i2c is not fast, so this will be limited in size.
+* Feature: Download small files from the BlueSCSI SD card.
+  * Note: i2c is not fast, so this will be limited in size.
+* Task: cleanup and buffer commands on BlueSCSI side.
+* Task: cleanup logging
 ---
 ### Dependencies:
 - CMake 3.19+
