@@ -1,8 +1,41 @@
-## Example of a web server using Pico SDK and lwIP
-This example was described in more detail in a blog post: https://krzmaz.github.io/2022-08-15-creating-a-web-server-on-raspberry-pi-pico-w-using-pico-sdk-and-lwip/  
-In my testing it reached ~20x performance of the MicroPython implementation from point 3.9.1 of https://datasheets.raspberrypi.com/picow/connecting-to-the-internet-with-pico-w.pdf
+# BlueSCSI Toolbox Web - Edition
 
-If you want to test this example with your html files, just add/edit them in the `src/fs` directory and rebuild the project! 
+BlueSCSI Toolbox - Web Edition allows for you to control your BlueSCSI via a Web interface - from your phone, modern computer, or even your retro computer!
+
+It supports mounting drive images, ejecting images, runtime configuration of the BlueSCSI, and a lot more.
+
+## Alpha
+
+### How to set up
+
+Connect the `qwiic` connector from the BlueSCSI Desktop to pins `6`, `7`, and `3.3v`, `GND` of the second Pico-W. This will allow `i2c` communication between the two.
+
+Flash the `BlueSCSI-Toolbox-Web.uf2` to this second pico.
+
+Make sure you have the matching provided `i2c` BlueSCSI firmware on the BlueSCSI.
+
+The Web Toolbox will grab your SSID and Password from the BlueSCSI's ini file defined the same way it is for Daynaport networking. Note your BlueSCSI does not have to be Wi-Fi enabled.
+```ini
+[SCSI]
+WiFiSSID=MyWiFi
+WiFiPassword=pass123
+```
+
+Power up your BlueSCSI - your BlueSCSI Toolbox web sever should also be powered up via `i2c`
+
+If your network supports mdns (many do) you should be able to access the BlueSCSI Web Toolbox at http://bluescsi.local
+
+If not you may access it via IP. You may need to connect the BlueSCSI Web Toolbox pico via USB and grab the IP. If you have an `i2c` screen hooked up it will display the IP.
+
+### Known Issues and coming features
+
+* Bug: Logs are truncated
+* Bug: Create Drive does not check free space
+* Bug: Create Drive images are not zeroed out or formatted
+* Bug: Unable to re-enable images (only disable)
+* Bug: Free Space is reported incorrectly
+* Feature: Log IP address to BlueSCSI log file for easier access
+* Continue to polish UI.
 
 ---
 ### Dependencies:
@@ -12,27 +45,4 @@ If you want to test this example with your html files, just add/edit them in the
 
 For the first two you can refer to [these instructions](https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf#%5B%7B%22num%22%3A39%2C%22gen%22%3A0%7D%2C%7B%22name%22%3A%22XYZ%22%7D%2C115%2C841.89%2Cnull%5D)
 
----
 
-### One time setup
-```bash
-cp cmake/credentials.cmake.example cmake/credentials.cmake
-# <fill in your credentials>
-```
-### Building
-```bash
-./build.sh
-```
-
-### Flashing
-The built USB Flashing Format file will be located in `build/src/pico_w_webserver.uf2` - just copy it over to the Pico W to flash it!
-
-### SSI
-Now the example uses Server Side Includes (SSI) to introduce dynamic data into the HTML responses.  
-As per documentation:
-> SSI-enabled pages must have one of the predefined SSI-enabled file extensions
-
-Which means that no cost should be introduced in non SSI pages
-### References
-- https://www.nongnu.org/lwip/2_1_x/group__httpd.html
-- https://github.com/lwip-tcpip/lwip/tree/master/contrib/examples/httpd
