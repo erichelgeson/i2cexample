@@ -16,15 +16,22 @@ static const tCGI cgi_handlers[] = {
         "/eject.cgi", cgi_handler_bluescsi_eject_cd
     },
     {
-        "/ping_bluescsi.cgi", cgi_handler_ping_bluescsi
-    },
-    {
         "/create_drive.cgi", cgi_handler_bluescsi_create_drive
     },
     {
         "/restart.cgi", cgi_handler_bluescsi_restart
+    },
+{
+        "/logs.cgi", cgi_handler_bluescsi_logs
     }
 };
+
+const char *
+cgi_handler_bluescsi_logs(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    memset(g_cgi_message, 0, sizeof(g_cgi_message));
+    bluescsi_log(reinterpret_cast<uint8_t *>(g_cgi_message));
+    return "/done.shtml";
+}
 
 const char *
 cgi_handler_bluescsi_restart(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
@@ -82,12 +89,6 @@ cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char 
     }
 
     return "/index.shtml";
-}
-
-const char *
-cgi_handler_ping_bluescsi(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
-    // ping_bluescsi();
-    return "/cgi.html";
 }
 
 void cgi_init()

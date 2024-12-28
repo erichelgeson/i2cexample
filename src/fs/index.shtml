@@ -84,7 +84,7 @@
         <input type="submit" value="Restart">
     </form>
     <ul>
-        <li><a href="/">Last Logs</a></li>
+        <li><a href="/logs.cgi">Last Logs</a></li>
         <li><a href="/">Enable Debug</a></li>
         <li><a href="/">Update Firmware</a></li>
         <li><a href="/">Restart</a></li>

@@ -53,6 +53,7 @@ void populate_bluescsi_data(uint8_t refresh_type = I2C_OPTION_REFRESH_ALL);
 bool bluescsi_connect();
 void bluescsi_drive_create(uint8_t scsi_id, uint16_t size_mb);
 void bluescsi_restart(bool to_bootloader);
+void bluescsi_log(uint8_t *buf);
 
 typedef enum {
     TARGET = 0,
