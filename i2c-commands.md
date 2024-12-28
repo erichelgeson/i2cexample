@@ -64,7 +64,7 @@ Client Resp len: Fixed: 1 byte bool
 ### Rename/move files
 > Given 2 full paths seperated by \0, move the file to that location. 
 ```
-CMD: I2C_CMD_BLUESCSI_MOVE_0xB2
+CMD: I2C_CMD_BLUESCSI_FILE_RENAME_0xB2
 Option: N/A
 SCSI ID: N/A
 Server Send len: Dynamic. Max: ((64*3)*2)+2

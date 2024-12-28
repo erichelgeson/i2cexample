@@ -1,4 +1,6 @@
 #include "i2c.h"
+
+#include <cstdlib>
 #include <hardware/i2c.h>
 #include <stdio.h>
 #include <string.h>
@@ -134,10 +136,49 @@ void bluescsi_i2c_eject(const uint8_t scsi_id) {
 #define I2C_OPTION_REFRESH_IMAGES 0x01
 #define I2C_OPTION_REFRESH_I2C_DEVICES 0x02
 #define I2C_CMD_BLUESCSI_DRIVE_ENABLEDISABLE_0xB1 0xB1
+#define I2C_CMD_BLUESCSI_FILE_RENAME_0xB2 0xB2
+#define MAX_MOVE_PATHS 3
+#define MAX_MOVE_SEND_LEN (((MAX_FILENAME_LEN * MAX_MOVE_PATHS) * 2) + 2)
 #define I2C_CMD_BLUESCSI_DRIVE_EJECT_0xB3 0xB3
 #define I2C_TIMEOUT (5 * 1000)
 #define SCSI_ID_MASK 0x7F
+
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
+
+void bluescsi_file_rename(char *from, char *to) {
+    uint16_t send_len = strlen(from) + strlen(to) + 2;
+    printf("CMD:: sent bluescsi_file_rename for %s -> %s. send_len %d\n", from, to, send_len);
+
+    if (send_len > MAX_MOVE_SEND_LEN) {
+        printf("ERROR:: Move filenames too long %d > %d\n", send_len, MAX_MOVE_SEND_LEN);
+        return;
+    }
+    // char hard_coded = *"FROM.txt\0TO.txt\0"; // 16 len
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_FILE_RENAME_0xB2,
+        0x00,
+        (uint8_t)((send_len & 0xFF00) >> 8), // MSB
+        (uint8_t)(send_len & 0x00FF),        // LSB
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+    // Char manipulation to put 2 null terminated char[] together
+    char combined[send_len];
+    memcpy(combined, from, strlen(from));
+    combined[strlen(from)] = '\0';
+    memcpy(combined + strlen(from) + 1, to, strlen(to));
+    combined[send_len] = '\0';
+
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        reinterpret_cast<const uint8_t *>(combined),
+        send_len,
+        true);
+}
 
 /**
  * Ejects the current media and the next media is inserted.
@@ -160,14 +201,14 @@ void bluescsi_drive_eject(const uint8_t scsi_id) {
         cmd,
         sizeof(cmd),
         true);
-    printf("sent get bluescsi_drive_eject for %d\n", scsi_id);
+    printf("sent bluescsi_drive_eject for %d\n", scsi_id);
 }
 
 void bluescsi_drive_enable_disable(uint8_t scsi_id, const bool enable) {
     if (enable) {
         scsi_id |= 10000000;
     }
-    uint8_t cmd[10] = {
+    const uint8_t cmd[10] = {
         I2C_CMD_BLUESCSI_DRIVE_ENABLEDISABLE_0xB1,
         scsi_id, // scsi id, n/a
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
