@@ -69,16 +69,19 @@
         <!--#tableid6-->
         </tbody>
     </table>
+    <hr/>
+    <form method="GET" action="/create_drive.cgi">
+        SCSI ID (0-6): <input name="create_drive_scsi_id" type="number" placeholder="SCSI ID"><br>
+        Size (MB):     <input name="create_drive_size_mb" type="number" placeholder="Size in MB" /><br/>
+        <input type="submit" value="Create Drive"/>
+    </form>
+    <hr/>
     <ul>
-        <li><a href="/">Create Device</a></li>
         <li><a href="/">Last Logs</a></li>
         <li><a href="/">Enable Debug</a></li>
         <li><a href="/">Update Firmware</a></li>
         <li><a href="/">Restart</a></li>
     </ul>
     <a href="https://bluescsi.com/docs/">BlueSCSI Documentation</a>
-<!--        <a href="/ssi.shtml">&nbsp;List Images</a><br>-->
-<!--        <a href="/cgi.html">&nbsp;Eject CD </a><br>-->
-<!--        <a href="/ssi_cgi.shtml">&nbsp;Some other Cool thing </a><br>-->
    </body>
 </html>

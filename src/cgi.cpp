@@ -17,9 +17,34 @@ static const tCGI cgi_handlers[] = {
     },
     {
         "/ping_bluescsi.cgi", cgi_handler_ping_bluescsi
+    },
+    {
+        "/create_drive.cgi", cgi_handler_bluescsi_create_drive
     }
 };
 
+const char *
+cgi_handler_bluescsi_create_drive(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    int i = 0;
+    uint8_t scsi_id = 9;
+    uint16_t size_mb = 0;
+    printf("cgi_handler_bluescsi_create_drive iNumParams: %d\n", iNumParams);
+    for (i = 0; i < iNumParams; i++) {
+        /* check if parameter is "scsiid" */
+        if (strcmp(pcParam[i] , "create_drive_scsi_id") == 0) {
+            scsi_id = (uint8_t)atoi(pcValue[i]);
+            printf("Create drive found create_drive_scsi_id: %d\n", scsi_id);
+        } else if (strcmp(pcParam[i] , "create_drive_size_mb") == 0) {
+            size_mb = (uint16_t)atoi(pcValue[i]);
+            printf("Create drive found create_drive_size_mb: %d\n", size_mb);
+        }
+    }
+    if (scsi_id < 8 && size_mb > 0) {
+        bluescsi_drive_create(scsi_id, size_mb);
+    }
+    snprintf(g_cgi_message, sizeof(g_cgi_message), "Created Drive: HD%d %dMB.hda", scsi_id, size_mb);
+    return "/done.shtml";
+}
 
 const char *
 cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {

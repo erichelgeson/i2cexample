@@ -73,6 +73,7 @@ const char * __not_in_flash("httpd") ssi_example_tags[] = {
     "tableid5",  // 7
     "tableid6",  // 8
     "ssid",      // 9
+    "message",   // 10
 };
 
 constexpr char table_row_fmt[] = "<tr><th>%d</th><td><pre>%s</pre></td><td>%s</td><td>%d kb</td><th><button href="">%s</button></th></tr>";
@@ -133,6 +134,10 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
             break;
         case 9: /* ssid */
             printed = snprintf(pcInsert, iInsertLen, "%s", g_bluescsi_data.ssid);
+            break;
+        case 10: /* message */
+            printed = snprintf(pcInsert, iInsertLen, "%s", g_cgi_message);
+            memset(g_cgi_message, 0, sizeof(g_cgi_message));
             break;
         default: /* unknown tag */
             printed = 0;

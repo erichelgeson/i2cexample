@@ -7,8 +7,13 @@
 #ifndef __CGI_H__
 #define __CGI_H__
 
+
+inline char g_cgi_message[128];/** stores any messages from cgi for done.shtml */
+
 void  cgi_init();
 const char * cgi_handler_ping_bluescsi(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
 const char * cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
+const char * cgi_handler_bluescsi_create_drive(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
+
 
 #endif // __CGI_H__
