@@ -20,8 +20,29 @@ static const tCGI cgi_handlers[] = {
     },
     {
         "/create_drive.cgi", cgi_handler_bluescsi_create_drive
+    },
+    {
+    "/restart.cgi", cgi_handler_bluescsi_restart
     }
 };
+
+const char *
+cgi_handler_bluescsi_restart(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    int i = 0;
+
+    printf("cgi_handler_bluescsi_restart iNumParams: %d\n", iNumParams);
+    for (i = 0; i < iNumParams; i++) {
+        if (strcmp(pcParam[i] , "type") == 0) {
+            if (strcmp(pcValue[i], "bootloader") == 0) {
+                bluescsi_restart(true);
+            } else {
+                bluescsi_restart(false);
+            }
+        }
+    }
+    snprintf(g_cgi_message, sizeof(g_cgi_message), "Restarted BlueSCSI");
+    return "/done.shtml";
+}
 
 const char *
 cgi_handler_bluescsi_create_drive(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
