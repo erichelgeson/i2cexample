@@ -172,6 +172,25 @@ void bluescsi_drive_eject(const uint8_t scsi_id) {
     printf("sent bluescsi_drive_eject for %d\n", scsi_id);
 }
 
+void bluescsi_debug(uint8_t scsi_id_mask, const bool enable) {
+    if (enable) {
+        scsi_id_mask |= OPTION1_TRUE;
+        printf("sent bluescsi_debug enable");
+    } else {
+        printf("sent bluescsi_debug disable");
+    }
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_DEBUG_0xB8,
+        scsi_id_mask,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+}
+
 void bluescsi_drive_create(const uint8_t scsi_id, const uint16_t size_mb) {
     const uint8_t cmd[10] = {
         I2C_CMD_BLUESCSI_DRIVE_CREATE_0xB7,

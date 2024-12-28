@@ -124,7 +124,7 @@ Client Resp len: Fixed: 1 byte bool
 ### enable/disable debug
 > Enables or disables debug.
 ```
-CMD: I2C_CMD_BLUESCSI_CREATE_DRIVE_0xB7
+CMD: I2C_CMD_BLUESCSI_DEBUG_0xB8
 Option: Enable/Disable
 SCSI ID: Bitwize mask of ID's to enable
 Server Send len: Fixed 0

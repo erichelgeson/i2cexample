@@ -40,6 +40,7 @@
 #define I2C_CMD_BLUESCSI_LOG_0xB5 0xB5
 #define I2C_CMD_BLUESCSI_RESTART_0xB6 0xB6
 #define I2C_CMD_BLUESCSI_DRIVE_CREATE_0xB7 0xB7
+#define I2C_CMD_BLUESCSI_DEBUG_0xB8 0xB8
 
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 
