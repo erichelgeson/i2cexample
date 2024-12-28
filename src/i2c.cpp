@@ -248,6 +248,12 @@ void populate_bluescsi_data() {
         printf("%c", ((uint8_t*)&g_bluescsi_data)[i]);
     }
     printf("\n");
+    if (strncmp(g_bluescsi_data.platform, "BlueSCSI", 7) == 0) {
+        printf("%s\n", g_bluescsi_data.platform);
+    } else {
+        while (true)
+            ;
+    }
 }
 
 /**

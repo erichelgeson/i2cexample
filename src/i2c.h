@@ -89,6 +89,7 @@ typedef struct {
 
 typedef struct {
     uint8_t toolbox_api_version = 0;
+    char platform[8]; /** BlueSCSI */
     char bluescsi_fw_version[15]{}; /**< 2024.12.01-dev\0 >*/
     char ssid[64]{};
     char key[64]{};
