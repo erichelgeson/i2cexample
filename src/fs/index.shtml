@@ -76,13 +76,11 @@
         <input type="submit" value="Create Drive"/>
     </form>
     <hr/>
-    <form method="POST" action="/restart.cgi">
-        <label>
-            <select name="type">
-                <option value="normal">Normal</option>
-                <option value="bootloader">Bootloader</option>
-            </select>
-        </label>
+    <form method="GET" action="/restart.cgi">
+        <select name="type">
+            <option value="normal">Normal</option>
+            <option value="bootloader">Bootloader</option>
+        </select>
         <input type="submit" value="Restart">
     </form>
     <ul>

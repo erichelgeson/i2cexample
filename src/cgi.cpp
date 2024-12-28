@@ -22,7 +22,7 @@ static const tCGI cgi_handlers[] = {
         "/create_drive.cgi", cgi_handler_bluescsi_create_drive
     },
     {
-    "/restart.cgi", cgi_handler_bluescsi_restart
+        "/restart.cgi", cgi_handler_bluescsi_restart
     }
 };
 
@@ -92,5 +92,5 @@ cgi_handler_ping_bluescsi(int iIndex, int iNumParams, char *pcParam[], char *pcV
 
 void cgi_init()
 {
-    http_set_cgi_handlers(cgi_handlers, 3);
+    http_set_cgi_handlers(cgi_handlers, 4);
 }
