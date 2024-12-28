@@ -31,7 +31,7 @@ cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char 
             /* look ar argument to find which led to turn on */
             auto scsi_id = (uint8_t)atoi(pcValue[i]);
             printf("Eject cgi handler with ID: %d\n", scsi_id);
-            bluescsi_i2c_eject(scsi_id);
+            bluescsi_drive_eject(scsi_id);
         }
     }
 

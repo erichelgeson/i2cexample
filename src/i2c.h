@@ -23,11 +23,27 @@
 
 #define FLASH_RANGE_SIZE 4096
 
+#define I2C_CMD_PING 0x00
+#define I2C_CMD_BLUESCSI_STATUS_0xB0 0xB0
+#define I2C_OPTION_REFRESH_ALL 0x00
+#define I2C_OPTION_REFRESH_IMAGES 0x01
+#define I2C_OPTION_REFRESH_I2C_DEVICES 0x02
+#define I2C_CMD_BLUESCSI_DRIVE_ENABLEDISABLE_0xB1 0xB1
+#define I2C_CMD_BLUESCSI_FILE_RENAME_0xB2 0xB2
+#define MAX_MOVE_PATHS 3
+#define MAX_MOVE_SEND_LEN (((MAX_FILENAME_LEN * MAX_MOVE_PATHS) * 2) + 2)
+#define I2C_CMD_BLUESCSI_DRIVE_EJECT_0xB3 0xB3
+#define I2C_TIMEOUT (5 * 1000)
+#define SCSI_ID_MASK 0x7F
+#define I2C_CMD_BLUESCSI_INI_0xB4 0xB4
+
+constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
+
 void setup_i2c();
 void display_ip(const char* ip);
 void screen_write(const char* message, int row = 0, int x = 0, bool clear = false);
 void ping_bluescsi();
-void bluescsi_i2c_eject(uint8_t scsi_id);
+void bluescsi_drive_eject(uint8_t scsi_id);
 void populate_bluescsi_data();
 bool bluescsi_connect();
 
