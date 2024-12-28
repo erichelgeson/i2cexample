@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) Eric Helgeson 2024
+ * All rights reserved.
+ * Based on work by Copyright (c) 2022 Krzysztof Mazur - MIT
+ */
+
 #include <string.h>
 #include <stdlib.h>
 

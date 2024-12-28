@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) Eric Helgeson 2024
+ * All rights reserved.
+ */
+
 #include "i2c.h"
 
 #include <cstdlib>

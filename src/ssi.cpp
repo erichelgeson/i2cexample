@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) Eric Helgeson 2024
+ * All rights reserved.
+ * Based on work by Copyright (c) 2022 Krzysztof Mazur - MIT
+ */
+
 #include "hardware/adc.h"
 #include "lwip/apps/httpd.h"
 #include "pico/cyw43_arch.h"
@@ -58,25 +64,15 @@ const char * quirksToChar(int quirks)
 // LWIP_HTTPD_MAX_TAG_NAME_LEN
 const char * __not_in_flash("httpd") ssi_example_tags[] = {
     "freemb",    // 0
-    "counter",  // 1
-    "voltage",     // 2
-    "state1",   // 3
-    "state2",   // 4
-    "state3",   // 5
-    "state4",   // 6
-    "bg1",      // 7
-    "bg2",      // 8
-    "bg3",      // 9
-    "bg4",       // 10
-    "version",  // 11
-    "tableid0", //12
-    "tableid1", //13
-    "tableid2", //14
-    "tableid3", //15
-    "tableid4", //16
-    "tableid5", //17
-    "tableid6", //18
-    "ssid", //19
+    "version",   // 1
+    "tableid0",  // 2
+    "tableid1",  // 3
+    "tableid2",  // 4
+    "tableid3",  // 5
+    "tableid4",  // 6
+    "tableid5",  // 7
+    "tableid6",  // 8
+    "ssid",      // 9
 };
 
 constexpr char table_row_fmt[] = "<tr><th>%d</th><td><pre>%s</pre></td><td>%s</td><td>%d kb</td><th><button href="">%s</button></th></tr>";
@@ -90,108 +86,52 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
         case 0: /* "freemb" */
             printed = snprintf(pcInsert, iInsertLen, "%dMB", g_bluescsi_data.free_space_mb);
             break;
-        case 1: /* "counter" */
-        {
-            static int counter;
-            counter++;
-            printed = snprintf(pcInsert, iInsertLen, "%d", counter);
-        }
-            break;
-        case 2: /* "GPIO" */
-        {
-            const float voltage = adc_read() * 3.3f / (1 << 12);
-            printed = snprintf(pcInsert, iInsertLen, "%f", voltage);
-        }
-            break;
-        case 3: /* "state1" */
-        case 4: /* "state2" */
-        case 5: /* "state3" */
-        case 6: /* "state4" */
-        {
-            bool state = false;
-            if(iIndex == 3)
-                state = gpio_get(LED1);
-            else if(iIndex == 4)
-                state = gpio_get(LED2);
-            else if(iIndex == 5)
-                state = gpio_get(LED3);
-            else if(iIndex == 6)
-                state = gpio_get(LED4);
-
-            if(state)
-                printed = snprintf(pcInsert, iInsertLen, "checked");
-            else
-                printed = snprintf(pcInsert, iInsertLen, " ");
-        }
-          break;
-
-        case 7:  /* "bg1" */
-        case 8:  /* "bg2" */
-        case 9:  /* "bg3" */
-        case 10: /* "bg4" */
-        {
-            bool state = false;
-            if(iIndex == 7)
-                state = gpio_get(LED1);
-            else if(iIndex == 8)
-                state = gpio_get(LED2);
-            else if(iIndex == 9)
-                state = gpio_get(LED3);
-            else if(iIndex == 10)
-                state = gpio_get(LED4);
-
-            if(state)
-                printed = snprintf(pcInsert, iInsertLen, "\"background-color:green;\"");
-            else
-                printed = snprintf(pcInsert, iInsertLen, "\"background-color:red;\"");
-        }
-          break;
-        case 11:
+        case 1: /* version */
             printed = snprintf(pcInsert, iInsertLen, "%s", g_bluescsi_data.bluescsi_fw_version);
             break;
-        case 12:
+        case 2: /* tableid0 */
             image = g_bluescsi_data.images[0];
             if (strlen(image.filename) > 0) {
                 printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 0, image.filename, typeToChar(image.type), image.file_size_kb, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
-        case 13:
+        case 3:  /* tableid1 */
             image = g_bluescsi_data.images[1];
             if (strlen(image.filename) > 0) {
                 printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 1, image.filename, typeToChar(image.type), image.file_size_kb, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
-        case 14:
+        case 4:  /* tableid2 */
             image = g_bluescsi_data.images[2];
         if (strlen(image.filename) > 0) {
             printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 2, image.filename, typeToChar(image.type), image.file_size_kb, image.type != FIXED ? "Eject" : "Disable");
         }
         break;
-        case 15:
+        case 5:  /* tableid3 */
             image = g_bluescsi_data.images[3];
             if (strlen(image.filename) > 0) {
                 printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 3, image.filename, typeToChar(image.type), image.file_size_kb, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
-        case 16:
+        case 6: /* tableid4 */
             image = g_bluescsi_data.images[4];
             if (strlen(image.filename) > 0) {
                 printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 4, image.filename, typeToChar(image.type), image.file_size_kb, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
-        case 17:
+        case 7: /* tableid5 */
             image = g_bluescsi_data.images[5];
             if (strlen(image.filename) > 0) {
                 printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 5, image.filename, typeToChar(image.type), image.file_size_kb, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
-        case 18:
+        case 8: /* tableid6 */
             image = g_bluescsi_data.images[6];
             if (strlen(image.filename) > 0) {
                 printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 6, image.filename, typeToChar(image.type), image.file_size_kb, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
-        case 19:
+        case 9: /* ssid */
             printed = snprintf(pcInsert, iInsertLen, "%s", g_bluescsi_data.ssid);
             break;
         default: /* unknown tag */

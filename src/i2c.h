@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) Eric Helgeson 2024
+ * All rights reserved.
+ */
+
 #ifndef I2C_H
 #define I2C_H
 #include <stdint.h>
