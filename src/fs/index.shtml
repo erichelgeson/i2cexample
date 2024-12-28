@@ -71,7 +71,7 @@
     </table>
     <hr/>
     <form method="GET" action="/create_drive.cgi">
-        SCSI ID (0-6): <input name="create_drive_scsi_id" type="number" placeholder="SCSI ID"><br>
+        SCSI ID (0-6): <input name="create_drive_scsi_id" type="number" placeholder="SCSI ID" min="0" max="1" step="1"><br>
         Size (MB):     <input name="create_drive_size_mb" type="number" placeholder="Size in MB" /><br/>
         <input type="submit" value="Create Drive"/>
     </form>
@@ -83,11 +83,12 @@
         </select>
         <input type="submit" value="Restart">
     </form>
+    <form method="GET" action="/debug.cgi">
+        <input type="number" min="0" max="1" step="any" value="0" name="debug_mask" placeholder="Debug Mask - 0 to disable debug.">
+        <input type="submit" value="Debug">
+    </form>
     <ul>
         <li><a href="/logs.cgi">Last Logs</a></li>
-        <li><a href="/">Enable Debug</a></li>
-        <li><a href="/">Update Firmware</a></li>
-        <li><a href="/">Restart</a></li>
     </ul>
     <a href="https://bluescsi.com/docs/">BlueSCSI Documentation</a>
    </body>

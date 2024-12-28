@@ -21,10 +21,35 @@ static const tCGI cgi_handlers[] = {
     {
         "/restart.cgi", cgi_handler_bluescsi_restart
     },
-{
+ {
         "/logs.cgi", cgi_handler_bluescsi_logs
+    },
+ {
+        "/debug.cgi", cgi_handler_bluescsi_debug
     }
 };
+
+const char *
+cgi_handler_bluescsi_debug(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    int i = 0;
+    uint8_t mask = 0;
+    printf("cgi_handler_bluescsi_debug iNumParams: %d\n", iNumParams);
+    for (i = 0; i < iNumParams; i++) {
+        if (strcmp(pcParam[i] , "debug_mask") == 0) {
+            mask = (uint8_t)atoi(pcValue[i]);
+            snprintf(g_cgi_message, sizeof(g_cgi_message), "Enabled debug with mask: %d", mask);
+
+            if (mask == 0) {
+                bluescsi_debug(0, false);
+                snprintf(g_cgi_message, sizeof(g_cgi_message), "Disabled debug.");
+            } else {
+                printf("cgi_handler_bluescsi_debug mask: %d\n", mask);
+                bluescsi_debug(mask, true);
+            }
+        }
+    }
+    return "/done.shtml";
+}
 
 const char *
 cgi_handler_bluescsi_logs(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
@@ -93,5 +118,5 @@ cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char 
 
 void cgi_init()
 {
-    http_set_cgi_handlers(cgi_handlers, 4);
+    http_set_cgi_handlers(cgi_handlers, 5);
 }
