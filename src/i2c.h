@@ -36,6 +36,8 @@
 #define I2C_TIMEOUT (5 * 1000)
 #define SCSI_ID_MASK 0x7F
 #define I2C_CMD_BLUESCSI_INI_0xB4 0xB4
+#define OPTION1_TRUE 10000000
+#define I2C_CMD_BLUESCSI_LOG_0xB5 0xB5
 
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 

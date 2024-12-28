@@ -172,9 +172,27 @@ void bluescsi_drive_eject(const uint8_t scsi_id) {
     printf("sent bluescsi_drive_eject for %d\n", scsi_id);
 }
 
-#define OPTION1_TRUE 10000000
+void bluescsi_log(uint8_t *buf) {
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_LOG_0xB5,
+        0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
 
-void bluescsi_ini(uint8_t *buf, size_t len, bool save) {
+    i2c_read_blocking_until(I2C_INST,
+     BLUESCSI_I2C_ADDRESS,
+     buf,
+     4096,
+     true, make_timeout_time_ms(10000));
+    // size_t log_len = strlen((char*)(buf));
+}
+
+void bluescsi_ini(uint8_t *buf, bool save) {
     uint8_t cdb_1 = 0x00;
     if (save) {
         cdb_1 |= OPTION1_TRUE;
@@ -263,15 +281,6 @@ void populate_bluescsi_data(const uint8_t refresh_type) {
         while (true)
             ;
     }
-    uint8_t buffer[4096] = {0};
-    bluescsi_ini(buffer, 4096, false); //view
-    printf("BlueSCSI INI: \n");
-    for (const unsigned char i : buffer) {
-        printf("%c", i);
-    }
-    printf("\n");
-    buffer[3] = 'q';
-    bluescsi_ini(buffer, 4096, true); // save
 }
 
 /**

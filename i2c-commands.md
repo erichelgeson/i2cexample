@@ -96,7 +96,7 @@ SCSI ID: n/a
 ### View the last 4kb of logs
 > Send the last 4kb of log file.
 ```
-CMD: I2C_CMD_BLUESCSI_LOG_0xB4
+CMD: I2C_CMD_BLUESCSI_LOG_0xB5
 Option: n/a
 SCSI ID: n/a
 Server Send len: Fixed 0
