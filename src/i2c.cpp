@@ -172,6 +172,23 @@ void bluescsi_drive_eject(const uint8_t scsi_id) {
     printf("sent bluescsi_drive_eject for %d\n", scsi_id);
 }
 
+void bluescsi_drive_create(const uint8_t scsi_id, const uint16_t size_mb) {
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_DRIVE_CREATE_0xB7,
+        scsi_id,
+        (uint8_t)((size_mb & 0xFF00) >> 8), // MSB
+        (uint8_t)(size_mb & 0x00FF),        // LSB
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+    printf("sent bluescsi_drive_create for %d - %dMB\n", scsi_id, size_mb);
+
+}
+
 void bluescsi_restart(bool to_bootloader) {
     uint8_t cdb_1 = 0x00;
     if (to_bootloader) {
