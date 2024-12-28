@@ -63,7 +63,8 @@ struct image_fields {
 struct bluescsi_flags {
     uint8_t debug_enabled:1;
     bluescsi_mode_t mode:2;
-    uint8_t reserved:5;
+    uint8_t wifi:1;
+    uint8_t reserved:4;
 };
 
 typedef struct {
