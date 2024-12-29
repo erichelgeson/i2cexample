@@ -44,7 +44,7 @@ int main() {
 
     setup_i2c();
 
-    printf("Connecting to WiFi...\n");
+    printf("Connecting to WiFi %s ...\n", g_bluescsi_data.ssid);
     if (cyw43_arch_wifi_connect_timeout_ms(g_bluescsi_data.ssid, g_bluescsi_data.key, CYW43_AUTH_OPEN, 30000)) {
         printf("Failed to connect.\n");
         return 1;

@@ -41,6 +41,8 @@
 #define I2C_CMD_BLUESCSI_RESTART_0xB6 0xB6
 #define I2C_CMD_BLUESCSI_DRIVE_CREATE_0xB7 0xB7
 #define I2C_CMD_BLUESCSI_DEBUG_0xB8 0xB8
+#define I2C_CMD_BLUESCSI_RELOAD_0xB8 0xB9
+
 
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 
@@ -55,6 +57,7 @@ void bluescsi_drive_create(uint8_t scsi_id, uint16_t size_mb);
 void bluescsi_restart(bool to_bootloader);
 void bluescsi_log(uint8_t *buf);
 void bluescsi_debug(uint8_t scsi_id_mask, bool enable);
+void bluescsi_reload();
 
 typedef enum {
     TARGET = 0,
@@ -120,7 +123,7 @@ typedef struct {
 
 typedef struct {
     uint8_t toolbox_api_version = 0;
-    char platform[8]; /** BlueSCSI */
+    char platform[9]; /** BlueSCSI */
     char bluescsi_fw_version[15]{}; /**< 2024.12.01-dev\0 >*/
     char ssid[64]{};
     char key[64]{};

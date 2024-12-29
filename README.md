@@ -29,6 +29,7 @@ If not you may access it via IP. You may need to connect the BlueSCSI Web Toolbo
 
 ### Known Issues and coming features
 
+* Bug: Accessing the site before the http server starts may cause it to crash(bug in LWIP)
 * Bug: Displayed logs are truncated
 * Bug: Create Drive does not check free space
 * Bug: Create Drive images are not zeroed out or formatted

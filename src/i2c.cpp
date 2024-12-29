@@ -14,6 +14,7 @@
 #include "lib/ssd1306/ssd1306.h"
 #include <hardware/flash.h>
 #include <hardware/sync.h>
+#include <hardware/watchdog.h>
 
 ssd1306_t ssd1306;
 uint8_t receive_buffer[4096] = {0};
@@ -208,6 +209,20 @@ void bluescsi_drive_create(const uint8_t scsi_id, const uint16_t size_mb) {
 
 }
 
+void bluescsi_reload() {
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_RELOAD_0xB8,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+}
+// #define PICO_REBOOT_MAGIC 0x5eeded
+// volatile uint32_t* scratch0 = (uint32_t *)(WATCHDOG_BASE + WATCHDOG_SCRATCH0_OFFSET);
+
 void bluescsi_restart(bool to_bootloader) {
     uint8_t cdb_1 = 0x00;
     if (to_bootloader) {
@@ -305,18 +320,19 @@ void bluescsi_drive_enable_disable(uint8_t scsi_id, const bool enable) {
 }
 
 void populate_bluescsi_data(const uint8_t refresh_type) {
+    int response;
+    do {
+        sleep_ms(1000);
+        response = i2c_write_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, ping, 1, true, make_timeout_time_ms(1000));
+        printf("Searching for a BlueSCSI at 0x%02x.... ping response: %d\n", BLUESCSI_I2C_ADDRESS, response);
+    } while (response != 1);
+
     const uint8_t cmd[10] = {
         I2C_CMD_BLUESCSI_STATUS_0xB0,
         0x00, // scsi id, n/a
         refresh_type,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     };
-    int response;
-    do {
-        sleep_ms(1000);
-        response = i2c_write_blocking_until(I2C_INST, BLUESCSI_I2C_ADDRESS, ping, 1, true, make_timeout_time_ms(1000));
-        printf("Searching for a BlueSCSI at 0x%02x.... ping response: %d\n", BLUESCSI_I2C_ADDRESS, response);
-    } while (response == PICO_ERROR_GENERIC);
 
     i2c_write_blocking(I2C_INST, BLUESCSI_I2C_ADDRESS, cmd, sizeof(cmd), true);
     printf("sent get metadata\n");
@@ -326,10 +342,10 @@ void populate_bluescsi_data(const uint8_t refresh_type) {
         printf("response: %d\n", response);
     } while (response != sizeof(bluescsi_data_t));
     // dump buffer
-    printf("g_bluescsi_data: %p\n", &g_bluescsi_data);
-    for (int i = 0; i < (int)sizeof(bluescsi_data_t) - 1; i++) {
-        printf("%c", ((uint8_t*)&g_bluescsi_data)[i]);
-    }
+    // printf("g_bluescsi_data: %p\n", &g_bluescsi_data);
+    // for (int i = 0; i < (int)sizeof(bluescsi_data_t) - 1; i++) {
+    //     printf("%c", ((uint8_t*)&g_bluescsi_data)[i]);
+    // }
     printf("\n");
     if (strncmp(g_bluescsi_data.platform, "BlueSCSI", 7) == 0) {
         printf("%s\n", g_bluescsi_data.platform);

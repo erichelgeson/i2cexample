@@ -43,11 +43,12 @@
     </head>
     <body>
     <div>
-        <img src="img.png" alt="BlueSCSI Logo"/>
-        <h2>Toolbox - Web Edition</h2>
-        <pre>BlueSCSI v2 Pico 2 - <!--#version--> SSID: <!--#ssid--> SD Free: <!--#freemb--></pre>
-        <br/>
-        <br/>
+        <img src="BlueSCSIlogo.png" alt="BlueSCSI Toolbox - Web Edition Logo"/>
+        <pre>
+            BlueSCSI v2: <!--#version-->
+            SSID: <!--#ssid-->
+            SD Free: <!--#freemb-->
+        </pre>
     </div>
     <table>
         <thead>
@@ -70,26 +71,38 @@
         </tbody>
     </table>
     <hr/>
+    <h3>Create Device</h3>
     <form method="GET" action="/create_drive.cgi">
-        SCSI ID (0-6): <input name="create_drive_scsi_id" type="number" placeholder="SCSI ID" min="0" max="1" step="1"><br>
+        <select name="type">
+            <option value="FIXED">Hard Disk</option>
+            <option value="NETWORK">Network Adapter</option>
+        </select>
+        SCSI ID (0-6): <input name="create_drive_scsi_id" type="number" placeholder="SCSI ID" min="0" max="7" step="1"><br>
         Size (MB):     <input name="create_drive_size_mb" type="number" placeholder="Size in MB" /><br/>
-        <input type="submit" value="Create Drive"/>
+        <input type="submit" value="Create"/>
     </form>
     <hr/>
+    <h3>Restart</h3>
     <form method="GET" action="/restart.cgi">
         <select name="type">
             <option value="normal">Normal</option>
+            <option value="reload">Reload</option>
             <option value="bootloader">Bootloader</option>
+
         </select>
         <input type="submit" value="Restart">
     </form>
+    <hr/>
+    <h3>Debug</h3>
     <form method="GET" action="/debug.cgi">
         <input type="number" min="0" max="1" step="any" value="0" name="debug_mask" placeholder="Debug Mask - 0 to disable debug.">
         <input type="submit" value="Debug">
     </form>
-    <ul>
-        <li><a href="/logs.cgi">Last Logs</a></li>
-    </ul>
+    <hr/>
+    <h3>Logs</h3>
+    <a href="/logs.cgi"><button>Last Logs</button></a>
+    <hr/>
+    <h3>Help</h3>
     <a href="https://bluescsi.com/docs/">BlueSCSI Documentation</a>
    </body>
 </html>

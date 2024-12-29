@@ -67,12 +67,14 @@ cgi_handler_bluescsi_restart(int iIndex, int iNumParams, char *pcParam[], char *
         if (strcmp(pcParam[i] , "type") == 0) {
             if (strcmp(pcValue[i], "bootloader") == 0) {
                 bluescsi_restart(true);
-            } else {
+            } else if (strcmp(pcValue[i], "normal") == 0) {
                 bluescsi_restart(false);
+            } else { // reload
+                bluescsi_reload();
             }
         }
     }
-    snprintf(g_cgi_message, sizeof(g_cgi_message), "Restarted BlueSCSI");
+    snprintf(g_cgi_message, sizeof(g_cgi_message), "Restarted BlueSCSI - Currently there is a bug where i2c will not re-init with a soft reboot.");
     return "/done.shtml";
 }
 
