@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <meta name= "viewport" content= "width = device-width, initial-scale=1.0, maximum-scale=1.0">
+        <link rel="icon" href="/favicon.ico"/>
         <title>BlueSCSI Toolbox - Web Edition</title>
         <style>
             body {
-                background-color: black;
+                background-color: #000023;
                 color: white;
                 text-decoration: none;
                 --a-visited-color: white;
@@ -43,12 +45,15 @@
     </head>
     <body>
     <div>
+        <center>
         <img src="BlueSCSIlogo.png" alt="BlueSCSI Toolbox - Web Edition Logo"/>
-        <pre>
+            <br/>
+        <code>
             BlueSCSI v2: <!--#version-->
             SSID: <!--#ssid-->
             SD Free: <!--#freemb-->
-        </pre>
+        </code>
+        </center>
     </div>
     <table>
         <thead>
@@ -76,7 +81,7 @@
         <select name="type">
             <option value="FIXED">Hard Disk</option>
             <option value="NETWORK">Network Adapter</option>
-        </select>
+        </select><br/>
         SCSI ID (0-6): <input name="create_drive_scsi_id" type="number" placeholder="SCSI ID" min="0" max="7" step="1"><br>
         Size (MB):     <input name="create_drive_size_mb" type="number" placeholder="Size in MB" /><br/>
         <input type="submit" value="Create"/>

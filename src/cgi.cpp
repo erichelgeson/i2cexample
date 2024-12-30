@@ -26,8 +26,32 @@ static const tCGI cgi_handlers[] = {
     },
  {
         "/debug.cgi", cgi_handler_bluescsi_debug
+    },
+    {
+        "/eject_or_disable.cgi", cgi_handler_bluescsi_eject_or_disable
     }
 };
+const char *
+cgi_handler_bluescsi_eject_or_disable(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    int i = 0;
+    for (i = 0; i < iNumParams; i++) {
+        if (strcmp(pcParam[i] , "id") == 0) {
+            auto scsi_id = (uint8_t)atoi(pcValue[i]);
+            if (g_bluescsi_data.images[scsi_id].type != FIXED && g_bluescsi_data.images[scsi_id].type != NETWORK) {
+                printf("Eject cgi handler with ID: %d\n", scsi_id);
+                snprintf(g_cgi_message, sizeof(g_cgi_message), "Ejected drive with SCSI ID: %d.", scsi_id);
+                bluescsi_drive_eject(scsi_id);
+                populate_bluescsi_data(I2C_OPTION_REFRESH_IMAGES);
+            } else {
+                printf("Disabled handler with ID: %d\n", scsi_id);
+                snprintf(g_cgi_message, sizeof(g_cgi_message), "Disabled (not implemented yet) drive with SCSI ID: %d.", scsi_id);
+                // TODO: reload if requested? or will happen next restart.
+            }
+        }
+    }
+
+    return "/done.shtml";
+}
 
 const char *
 cgi_handler_bluescsi_debug(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
@@ -106,9 +130,7 @@ cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char 
     int i = 0;
     printf("iNumParams: %d\n", iNumParams);
     for (i = 0; i < iNumParams; i++) {
-        /* check if parameter is "scsiid" */
         if (strcmp(pcParam[i] , "scsiid") == 0) {
-            /* look ar argument to find which led to turn on */
             auto scsi_id = (uint8_t)atoi(pcValue[i]);
             printf("Eject cgi handler with ID: %d\n", scsi_id);
             bluescsi_drive_eject(scsi_id);
@@ -120,5 +142,5 @@ cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char 
 
 void cgi_init()
 {
-    http_set_cgi_handlers(cgi_handlers, 5);
+    http_set_cgi_handlers(cgi_handlers, 6);
 }

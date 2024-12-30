@@ -17,4 +17,6 @@ const char * cgi_handler_bluescsi_create_drive(int iIndex, int iNumParams, char 
 const char * cgi_handler_bluescsi_restart(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
 const char * cgi_handler_bluescsi_logs(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
 const char * cgi_handler_bluescsi_debug(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
+const char * cgi_handler_bluescsi_eject_or_disable(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]);
+
 #endif // __CGI_H__

@@ -76,7 +76,7 @@ const char * __not_in_flash("httpd") ssi_example_tags[] = {
     "message",   // 10
 };
 
-constexpr char table_row_fmt[] = "<tr><th>%d</th><td><pre>%s</pre></td><td>%s</td><td>%.1f MB</td><th><button href="">%s</button></th></tr>";
+constexpr char table_row_fmt[] = "<tr><th>%d</th><td><pre>%s</pre></td><td>%s</td><td>%.1f MB</td><th><button><a href='/eject_or_disable.cgi?id=%d'>%s</a></button></th></tr>";
 
 u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertLen)
 {
@@ -93,43 +93,43 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
         case 2: /* tableid0 */
             image = g_bluescsi_data.images[0];
             if (strlen(image.filename) > 0) {
-                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 0, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), image.type != FIXED ? "Eject" : "Disable");
+                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 0, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), 0, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
         case 3:  /* tableid1 */
             image = g_bluescsi_data.images[1];
             if (strlen(image.filename) > 0) {
-                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 1, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), image.type != FIXED ? "Eject" : "Disable");
+                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 1, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), 1, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
         case 4:  /* tableid2 */
             image = g_bluescsi_data.images[2];
             if (strlen(image.filename) > 0) {
-                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 2, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), image.type != FIXED ? "Eject" : "Disable");
+                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 2, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), 2, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
         case 5:  /* tableid3 */
             image = g_bluescsi_data.images[3];
             if (strlen(image.filename) > 0) {
-                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 3, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), image.type != FIXED ? "Eject" : "Disable");
+                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 3, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), 3, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
         case 6: /* tableid4 */
             image = g_bluescsi_data.images[4];
             if (strlen(image.filename) > 0) {
-                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 4, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), image.type != FIXED ? "Eject" : "Disable");
+                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 4, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), 4, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
         case 7: /* tableid5 */
             image = g_bluescsi_data.images[5];
             if (strlen(image.filename) > 0) {
-                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 5, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), image.type != FIXED ? "Eject" : "Disable");
+                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 5, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), 5, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
         case 8: /* tableid6 */
             image = g_bluescsi_data.images[6];
             if (strlen(image.filename) > 0) {
-                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 6, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), image.type != FIXED ? "Eject" : "Disable");
+                printed = snprintf(pcInsert, iInsertLen, table_row_fmt, 6, image.filename, typeToChar(image.type), (image.file_size_kb / 1024.0), 6, image.type != FIXED ? "Eject" : "Disable");
             }
             break;
         case 9: /* ssid */
