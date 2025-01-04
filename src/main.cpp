@@ -60,6 +60,7 @@ int main() {
              ip_addr >> 16 & 0xFF, ip_addr >> 24);
 
     printf("URL: %s\n", char_buffer);
+    bluescsi_log_to_client(char_buffer);
     screen_write("BlueSCSI Toolbox Web", 0, 0, true);
     screen_write(char_buffer, 1);
     snprintf(char_buffer, MAX_URL_IP_LEN, "SSID: %s", g_bluescsi_data.ssid);

@@ -22,7 +22,7 @@
 #define SCSI_DEVICES_NUM 7
 
 #define FLASH_RANGE_SIZE 4096
-
+#define I2C_BUFFER_SIZE 4096
 #define I2C_CMD_PING 0x00
 #define I2C_CMD_BLUESCSI_STATUS_0xB0 0xB0
 #define I2C_OPTION_REFRESH_ALL 0x00
@@ -41,8 +41,8 @@
 #define I2C_CMD_BLUESCSI_RESTART_0xB6 0xB6
 #define I2C_CMD_BLUESCSI_DRIVE_CREATE_0xB7 0xB7
 #define I2C_CMD_BLUESCSI_DEBUG_0xB8 0xB8
-#define I2C_CMD_BLUESCSI_RELOAD_0xB8 0xB9
-
+#define I2C_CMD_BLUESCSI_RELOAD_0xB9 0xB9
+#define I2C_CMD_BLUESCSI_SEND_LOG_0xBA 0xBA
 
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 
@@ -58,6 +58,7 @@ void bluescsi_restart(bool to_bootloader);
 void bluescsi_log(uint8_t *buf);
 void bluescsi_debug(uint8_t scsi_id_mask, bool enable);
 void bluescsi_reload();
+void bluescsi_log_to_client(char *message);
 
 typedef enum {
     TARGET = 0,

@@ -17,7 +17,7 @@
 #include <hardware/watchdog.h>
 
 ssd1306_t ssd1306;
-uint8_t receive_buffer[4096] = {0};
+uint8_t receive_buffer[I2C_BUFFER_SIZE] = {0};
 bool g_screen_available = false;
 int g_bluescsi_available = false;
 #include <new>
@@ -150,6 +150,39 @@ void bluescsi_file_rename(char *from, char *to) {
 }
 
 /**
+ * Sends a log message to be put in log.txt of the client BlueSCSI.
+ *
+ * @param message Message to send to client
+ */
+void bluescsi_log_to_client(char *message) {
+    const uint16_t send_len = strlen(message) + 1;
+    printf("CMD:: sent bluescsi_log_to_client for %s . send_len %d\n", message, send_len);
+
+    if (send_len > I2C_BUFFER_SIZE) {
+        printf("ERROR:: log message too long %d > %d\n", send_len, I2C_BUFFER_SIZE);
+        return;
+    }
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_SEND_LOG_0xBA,
+        0x00,
+        (uint8_t)((send_len & 0xFF00) >> 8), // MSB
+        (uint8_t)(send_len & 0x00FF),        // LSB
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        reinterpret_cast<const uint8_t *>(message),
+        send_len,
+        true);
+}
+
+/**
  * Ejects the current media and the next media is inserted.
  * Can be called for any type except FIXED or NETWORK
  * @param scsi_id SCSI ID of the removable device.
@@ -211,7 +244,7 @@ void bluescsi_drive_create(const uint8_t scsi_id, const uint16_t size_mb) {
 
 void bluescsi_reload() {
     const uint8_t cmd[10] = {
-        I2C_CMD_BLUESCSI_RELOAD_0xB8,
+        I2C_CMD_BLUESCSI_RELOAD_0xB9,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     };
     i2c_write_blocking(I2C_INST,
@@ -258,7 +291,7 @@ void bluescsi_log(uint8_t *buf) {
     i2c_read_blocking_until(I2C_INST,
      BLUESCSI_I2C_ADDRESS,
      buf,
-     4096,
+     I2C_BUFFER_SIZE,
      true, make_timeout_time_ms(10000));
     // size_t log_len = strlen((char*)(buf));
 }
@@ -288,14 +321,14 @@ void bluescsi_ini(uint8_t *buf, bool save) {
         i2c_write_blocking(I2C_INST,
          BLUESCSI_I2C_ADDRESS,
          buf,
-         4096,
+         I2C_BUFFER_SIZE,
          true);
     } else {
         printf("read bluescsi_ini for view");
         i2c_read_blocking_until(I2C_INST,
          BLUESCSI_I2C_ADDRESS,
          buf,
-         4096,
+         I2C_BUFFER_SIZE,
          true, make_timeout_time_ms(10000));
         size_t ini_len = strlen((char*)(buf));
         printf("ini_len = %d\n", ini_len);

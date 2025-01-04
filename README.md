@@ -8,6 +8,8 @@ It supports mounting drive images, ejecting images, runtime configuration of the
 
 ### How to set up
 
+#### Desktop with qwiic connector
+
 Connect the `qwiic` connector from the BlueSCSI Desktop to pins `6`, `7`, and `3.3v`, `GND` of the second Pico-W. This will allow `i2c` communication between the two.
 
 Flash the `BlueSCSI-Toolbox-Web.uf2` to this second pico.
