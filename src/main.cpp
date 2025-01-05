@@ -54,8 +54,25 @@ int main() {
         printf("Connecting to WiFi SSID: '%s' no authentication...\n", g_bluescsi_data.ssid);
     }
     if (const int err = cyw43_arch_wifi_connect_timeout_ms(g_bluescsi_data.ssid, g_bluescsi_data.key, auth_type, 30000)) {
-        snprintf(char_buffer, MAX_URL_IP_LEN, "BlueSCSI Toolbox web failed to connect to wifi: %d\n", err);
-        bluescsi_log_to_client(char_buffer);
+        if (err == CYW43_LINK_BADAUTH || err == PICO_ERROR_BADAUTH) { // -3 / -7
+            snprintf(char_buffer, MAX_URL_IP_LEN, "BlueSCSI Toolbox web failed to connect to Wi-Fi - Bad Auth. %d\n", err);
+            bluescsi_log_to_client(char_buffer);
+            screen_write("Failed: bad auth", 2);
+        } else {
+            snprintf(char_buffer, MAX_URL_IP_LEN, "BlueSCSI Toolbox web failed to connect to Wi-Fi. CYW43 err: %d\n", err);
+            bluescsi_log_to_client(char_buffer);
+            snprintf(char_buffer, MAX_URL_IP_LEN, "Failed. CYW43 err: %d\n", err);
+            screen_write(char_buffer, 2);
+        }
+        while (true) {
+            for (int i = abs(err); i > 0; i--) {
+                LED_ON;
+                sleep_ms(200);
+                LED_OFF
+                sleep_ms(200);
+            }
+            sleep_ms(2000);
+        }
         return 1;
     }
     printf("Connected.\n");
