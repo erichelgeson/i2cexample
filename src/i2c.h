@@ -58,7 +58,7 @@ void bluescsi_restart(bool to_bootloader);
 void bluescsi_log(uint8_t *buf);
 void bluescsi_debug(uint8_t scsi_id_mask, bool enable);
 void bluescsi_reload();
-void bluescsi_log_to_client(char *message);
+void bluescsi_log_to_client(char *message, bool print_local = true);
 
 typedef enum {
     TARGET = 0,

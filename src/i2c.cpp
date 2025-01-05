@@ -153,8 +153,12 @@ void bluescsi_file_rename(char *from, char *to) {
  * Sends a log message to be put in log.txt of the client BlueSCSI.
  *
  * @param message Message to send to client
+ * @param print_local Print locally as well, defaults to true.
  */
-void bluescsi_log_to_client(char *message) {
+void bluescsi_log_to_client(char *message, const bool print_local) {
+    if (print_local) {
+        printf(message);
+    }
     const uint16_t send_len = strlen(message) + 1;
     printf("CMD:: sent bluescsi_log_to_client for %s . send_len %d\n", message, send_len);
 

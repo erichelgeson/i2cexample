@@ -30,6 +30,8 @@
 }
 
 int main() {
+    char char_buffer[MAX_URL_IP_LEN] = {0};
+
     stdio_init_all();
 
     if (cyw43_arch_init()) {
@@ -44,9 +46,16 @@ int main() {
 
     setup_i2c();
 
-    printf("Connecting to WiFi %s ...\n", g_bluescsi_data.ssid);
-    if (cyw43_arch_wifi_connect_timeout_ms(g_bluescsi_data.ssid, g_bluescsi_data.key, CYW43_AUTH_OPEN, 30000)) {
-        printf("Failed to connect.\n");
+    auto auth_type = CYW43_AUTH_OPEN;
+    if (g_bluescsi_data.ssid[0] != '\0') {
+        printf("Connecting to WiFi SSID: '%s' WPA/WPA2 PSK...\n", g_bluescsi_data.ssid);
+        auth_type = CYW43_AUTH_WPA2_MIXED_PSK;
+    } else {
+        printf("Connecting to WiFi SSID: '%s' no authentication...\n", g_bluescsi_data.ssid);
+    }
+    if (const int err = cyw43_arch_wifi_connect_timeout_ms(g_bluescsi_data.ssid, g_bluescsi_data.key, auth_type, 30000)) {
+        snprintf(char_buffer, MAX_URL_IP_LEN, "BlueSCSI Toolbox web failed to connect to wifi: %d\n", err);
+        bluescsi_log_to_client(char_buffer);
         return 1;
     }
     printf("Connected.\n");
@@ -54,12 +63,10 @@ int main() {
     setup_mdns();
 
     const auto ip_addr = cyw43_state.netif[CYW43_ITF_STA].ip_addr.addr;
-    char char_buffer[70];
     snprintf(char_buffer, MAX_URL_IP_LEN, "http://%lu.%lu.%lu.%lu",
              ip_addr & 0xFF, ip_addr >> 8 & 0xFF,
              ip_addr >> 16 & 0xFF, ip_addr >> 24);
 
-    printf("URL: %s\n", char_buffer);
     bluescsi_log_to_client(char_buffer);
     screen_write("BlueSCSI Toolbox Web", 0, 0, true);
     screen_write(char_buffer, 1);
