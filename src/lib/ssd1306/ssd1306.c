@@ -39,8 +39,9 @@ inline static void swap(int32_t *a, int32_t *b) {
     *b=*t;
 }
 
-inline static void fancy_write(i2c_inst_t *i2c, uint8_t addr, const uint8_t *src, size_t len, char *name) {
-    switch(i2c_write_blocking(i2c, addr, src, len, false)) {
+inline static int fancy_write(i2c_inst_t *i2c, uint8_t addr, const uint8_t *src, size_t len, char *name) {
+    int err = i2c_write_blocking(i2c, addr, src, len, false);
+    switch(err) {
     case PICO_ERROR_GENERIC:
         printf("[%s] addr not acknowledged!\n", name);
         break;
@@ -48,14 +49,15 @@ inline static void fancy_write(i2c_inst_t *i2c, uint8_t addr, const uint8_t *src
         printf("[%s] timeout!\n", name);
         break;
     default:
-        //printf("[%s] wrote successfully %lu bytes!\n", name, len);
+        // printf("[%s] wrote successfully %u bytes! err: %d\n", name, len, err);
         break;
     }
+    return err;
 }
 
-inline static void ssd1306_write(ssd1306_t *p, uint8_t val) {
+inline static int ssd1306_write(ssd1306_t *p, uint8_t val) {
     uint8_t d[2]= {0x00, val};
-    fancy_write(p->i2c_i, p->address, d, 2, "ssd1306_write");
+    return fancy_write(p->i2c_i, p->address, d, 2, "ssd1306_write");
 }
 
 bool ssd1306_init(ssd1306_t *p, uint16_t width, uint16_t height, uint8_t address, i2c_inst_t *i2c_instance) {
@@ -109,8 +111,13 @@ bool ssd1306_init(ssd1306_t *p, uint16_t width, uint16_t height, uint8_t address
         0x00,  // horizontal
     };
 
-    for(size_t i=0; i<sizeof(cmds); ++i)
-        ssd1306_write(p, cmds[i]);
+    int err = 0;
+    for(size_t i=0; i<sizeof(cmds); ++i) {
+        err = ssd1306_write(p, cmds[i]);
+        if(err < 0) {
+            return false;
+        }
+    }
 
     return true;
 }

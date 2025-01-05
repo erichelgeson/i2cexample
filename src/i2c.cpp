@@ -107,6 +107,8 @@ int g_bluescsi_available = false;
 
 
 void screen_write(const char *message, const int row, const int x, const bool clear) {
+    if (!g_screen_available)
+        return;
     if (clear) {
         ssd1306_clear(&ssd1306);
     }
@@ -424,7 +426,7 @@ void setup_i2c() {
     }
     populate_bluescsi_data();
 
-    if (!g_screen_available || SCREEN_ADDRESS != g_bluescsi_data.i2c_devices.screen_address) {
+    if (!g_screen_available && SCREEN_ADDRESS != g_bluescsi_data.i2c_devices.screen_address) {
         printf("Screen Address changed\n");
         ssd1306_deinit(&ssd1306);
         g_screen_available = ssd1306_init(&ssd1306, SCREEN_WIDTH, SCREEN_HEIGHT,
