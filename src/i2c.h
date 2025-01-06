@@ -45,6 +45,18 @@
 #define I2C_CMD_BLUESCSI_SEND_LOG_0xBA 0xBA
 #define I2C_CMD_BLUESCSI_DIR_0xBB 0xBB
 
+struct file_entry_flags {
+    bool is_dir:1;
+    bool is_open:1;
+    bool is_contiguous:1;
+    uint8_t reserved:5;
+};
+struct file_entry {
+    char name[MAX_FILENAME_LEN];
+    uint64_t size;
+    file_entry_flags flags;
+};
+
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 
 void setup_i2c();
@@ -60,18 +72,8 @@ void bluescsi_log(uint8_t *buf);
 void bluescsi_debug(uint8_t scsi_id_mask, bool enable);
 void bluescsi_reload();
 void bluescsi_log_to_client(char *message, bool print_local = true);
+int bluescsi_dir(const char* dir, file_entry* entries, int max_entries);
 
-struct file_entry_flags {
-    bool is_dir:1;
-    bool is_open:1;
-    bool is_contiguous:1;
-    uint8_t reserved:5;
-};
-struct file_entry {
-    char name[MAX_FILENAME_LEN];
-    uint64_t size;
-    file_entry_flags flags;
-};
 
 typedef enum {
     TARGET = 0,

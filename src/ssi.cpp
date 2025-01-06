@@ -80,6 +80,8 @@ constexpr char table_row_fmt[] = "<tr><th>%d</th><td><pre>%s</pre></td><td>%s</t
 
 u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertLen)
 {
+    printf("iInsertLen: %d\n", iInsertLen);
+
     size_t printed = 0;
     bluescsi_images_t image = {0};
 
@@ -137,14 +139,15 @@ u16_t __time_critical_func(ssi_handler)(int iIndex, char *pcInsert, int iInsertL
             break;
         case 10: /* message */
             printed = snprintf(pcInsert, iInsertLen, "%s", g_cgi_message);
-            memset(g_cgi_message, 0, sizeof(g_cgi_message));
+            // memset(g_cgi_message, 0, sizeof(g_cgi_message));
             break;
         default: /* unknown tag */
             printed = 0;
             break;
     }
-      LWIP_ASSERT("sane length", printed <= 0xFFFF);
-      return (u16_t)printed;
+    printf("printed: %d\n", printed);
+    LWIP_ASSERT("sane length", printed <= LWIP_HTTPD_MAX_TAG_INSERT_LEN);
+    return (u16_t)printed;
 }
 
 void ssi_init()

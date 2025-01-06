@@ -29,8 +29,59 @@ static const tCGI cgi_handlers[] = {
     },
     {
         "/eject_or_disable.cgi", cgi_handler_bluescsi_eject_or_disable
+    },
+{
+        "/dir.cgi", cgi_handler_bluescsi_dir
     }
 };
+
+const char *
+cgi_handler_bluescsi_dir(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
+    int i = 0;
+    file_entry entries[51]; // Allocate space for 51 entries
+    int num_entries = 0;
+
+    for (i = 0; i < iNumParams; i++) {
+        if (strcmp(pcParam[i] , "dir") == 0) {
+            printf("Dir: %s\n", pcParam[i]);
+            num_entries = bluescsi_dir(pcValue[i], entries, 51);
+        }
+    }
+    printf("Num entries: %d\n", num_entries);
+    // Clear the global message buffer
+    memset(g_cgi_message, 0, 4096);
+    // Format the file list into the global string
+    int remaining_space = sizeof(g_cgi_message) - 1;
+
+    for (i = 0; i < num_entries; i++) {
+        int available_space = remaining_space - static_cast<int>(strlen(g_cgi_message));
+        if (available_space <= 0) {
+            break; // No more space left
+        }
+
+        // Calculate the maximum space we can use for this entry
+        int max_entry_space = available_space;
+        const char* format_string = entries[i].flags.is_dir ?
+            "<li><a href=\"/dir.cgi?dir=/%s\">%s</a> - Directory</li>" :
+            "<li data-name='%s'>%s - %llu</li>";
+        // Format the entry
+        int written = snprintf(
+            g_cgi_message + strlen(g_cgi_message),
+            max_entry_space,
+            format_string,
+            entries[i].name,
+            entries[i].name,
+            entries[i].size
+        );
+        remaining_space -= written;
+    }
+    printf("\n");
+    printf("Null put at: %d\n", 4096 - remaining_space + 1);
+    printf("strlen: %d\n", strlen(g_cgi_message));
+    printf("%s\n", g_cgi_message);
+    return "/files.shtml";
+}
+
 const char *
 cgi_handler_bluescsi_eject_or_disable(int iIndex, int iNumParams, char *pcParam[], char *pcValue[]) {
     int i = 0;
@@ -142,5 +193,5 @@ cgi_handler_bluescsi_eject_cd(int iIndex, int iNumParams, char *pcParam[], char 
 
 void cgi_init()
 {
-    http_set_cgi_handlers(cgi_handlers, 6);
+    http_set_cgi_handlers(cgi_handlers, 7);
 }

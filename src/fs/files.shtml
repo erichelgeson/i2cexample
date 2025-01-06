@@ -1,0 +1,14 @@
+<html lang="en">
+<head>
+    <title>BlueSCSI Toolbox - Web Edition</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+Command completed. <a href="/">Back</a>
+<br/>
+<ul>
+<!--#message-->
+</ul>
+<br/>
+</body>
+</html>

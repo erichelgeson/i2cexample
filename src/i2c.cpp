@@ -336,7 +336,12 @@ int bluescsi_dir(const char* dir, file_entry* entries, int max_entries) {
         entry_count++;
         current_ptr += sizeof(file_entry);
     }
-    return entry_count;
+    int valid_count = 0;
+    for (int i = 0; i < entry_count; i++) {
+        if (entries->name[i] != '\0')
+            valid_count++;
+    }
+    return valid_count;
 }
 
 #define MAX_ENTRIES (4096 / sizeof(file_entry))
