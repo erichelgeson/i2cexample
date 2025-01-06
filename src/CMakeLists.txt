@@ -24,7 +24,8 @@ add_executable(${PROGRAM_NAME}
         i2c.cpp
         mdns.cpp
         lib/ssd1306/ssd1306.c
-        )
+        wifi.cpp
+)
 target_compile_definitions(${PROGRAM_NAME} PRIVATE
         WIFI_SSID=\"${WIFI_SSID}\"
         WIFI_PASSWORD=\"${WIFI_PASSWORD}\"

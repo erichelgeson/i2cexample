@@ -5,11 +5,15 @@
 
 #include "i2c.h"
 
+#include <chrono>
 #include <cstdlib>
 #include <hardware/i2c.h>
 #include <stdio.h>
 #include <string.h>
 #include <cstring>
+#include <iostream>
+#include <utility>
+
 #include "pico/stdlib.h"
 #include "lib/ssd1306/ssd1306.h"
 #include <hardware/flash.h>
@@ -104,6 +108,19 @@ int g_bluescsi_available = false;
 //         }
 //     }
 // }
+
+template<typename Func, typename... Args>
+auto profileFunc(Func func, Args&&... args) -> decltype(func(std::forward<Args>(args)...)) {
+    auto start = std::chrono::high_resolution_clock::now();
+    auto result = func(std::forward<Args>(args)...);
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
+
+    std::cout << "Function '" << __func__ << "' took "
+              << duration << " microseconds." << std::endl;
+
+    return result;
+}
 
 
 void screen_write(const char *message, const int row, const int x, const bool clear) {
@@ -245,7 +262,6 @@ void bluescsi_drive_create(const uint8_t scsi_id, const uint16_t size_mb) {
         sizeof(cmd),
         true);
     printf("sent bluescsi_drive_create for %d - %dMB\n", scsi_id, size_mb);
-
 }
 
 void bluescsi_reload() {
@@ -280,6 +296,65 @@ void bluescsi_restart(bool to_bootloader) {
         cmd,
         sizeof(cmd),
         true);
+}
+
+int bluescsi_dir(const char* dir, file_entry* entries, int max_entries) {
+    uint8_t buffer[I2C_BUFFER_SIZE];
+    const auto dir_len = strlen(dir);
+    printf("sent bluescsi_dir dir: '%s' len: %d\n", dir, dir_len);
+    const uint8_t cmd[10] = {
+        I2C_CMD_BLUESCSI_DIR_0xBB,
+        0x00, // SCSIID n/a
+        (uint8_t)((dir_len & 0xFF00) >> 8), // MSB
+        (uint8_t)(dir_len & 0x00FF),        // LSB
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    i2c_write_blocking(I2C_INST,
+        BLUESCSI_I2C_ADDRESS,
+        cmd,
+        sizeof(cmd),
+        true);
+    // send CWD
+    i2c_write_blocking(I2C_INST,
+       BLUESCSI_I2C_ADDRESS,
+       reinterpret_cast<const uint8_t *>(dir),
+       dir_len,
+       true);
+    // Read back dir listing
+    const auto bytes_read = i2c_read_blocking_until(I2C_INST,
+     BLUESCSI_I2C_ADDRESS,
+     buffer,
+     I2C_BUFFER_SIZE,
+     true, make_timeout_time_ms(10000));
+    printf("bytes read dir: %d\n", bytes_read);
+    // Convert buffer to file_entry array
+    const uint8_t* current_ptr = buffer;
+    int entry_count = 0;
+
+    while (entry_count < max_entries && current_ptr < buffer + bytes_read) {
+        memcpy(&entries[entry_count], current_ptr, sizeof(file_entry));
+        entry_count++;
+        current_ptr += sizeof(file_entry);
+    }
+    return entry_count;
+}
+
+#define MAX_ENTRIES (4096 / sizeof(file_entry))
+void test_dir() {
+    const auto dir_path = "/";
+    printf("Listing contents of '%s':\n", dir_path);
+    file_entry entries[MAX_ENTRIES];
+    const int entries_len = profileFunc(bluescsi_dir, dir_path, entries, MAX_ENTRIES);
+    printf("entries length: %d\n", entries_len);
+    for (int i = 0; i < entries_len; i++) {
+        if (entries[i].name[0] != '\0')
+            printf("File: %-20s | Size: %-12llu | Is Dir: %d | Is Open: %d | Is Contiguous: %d\n",
+               entries[i].name,
+               entries[i].size,
+               entries[i].flags.is_dir,
+               entries[i].flags.is_open,
+               entries[i].flags.is_contiguous);
+    }
 }
 
 void bluescsi_log(uint8_t *buf) {
@@ -392,6 +467,7 @@ void populate_bluescsi_data(const uint8_t refresh_type) {
         while (true)
             ;
     }
+    test_dir();
 }
 
 /**

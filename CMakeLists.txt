@@ -16,16 +16,6 @@ set(PICO_SDK_FETCH_FROM_GIT on)
 # note: this must happen before project()
 include(cmake/pico_sdk_import.cmake)
 
-
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/cmake/credentials.cmake)
-    # copy it over from cmake/credentials.cmake.example
-    include(cmake/credentials.cmake)
-else()
-    message(WARNING "Credentials file not found, using default values!")
-    set(WIFI_SSID "SSID" CACHE INTERNAL "WiFi SSID for examples")
-    set(WIFI_PASSWORD "password" CACHE INTERNAL "WiFi password for examples")
-endif()
-
 project(pico_w_webserver C CXX ASM)
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 set(CMAKE_C_STANDARD 11)

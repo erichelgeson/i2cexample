@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 #define I2C_INST i2c_default ///i2c0
-#define I2C_SPEED 400000
+#define I2C_SPEED 1000000
 
 #define BLUESCSI_I2C_ADDRESS 0xBB
 #define I2C_UNSET_ADDRESS 0x00
@@ -43,6 +43,7 @@
 #define I2C_CMD_BLUESCSI_DEBUG_0xB8 0xB8
 #define I2C_CMD_BLUESCSI_RELOAD_0xB9 0xB9
 #define I2C_CMD_BLUESCSI_SEND_LOG_0xBA 0xBA
+#define I2C_CMD_BLUESCSI_DIR_0xBB 0xBB
 
 constexpr uint8_t ping[] = {I2C_CMD_PING}; // Ping
 
@@ -59,6 +60,18 @@ void bluescsi_log(uint8_t *buf);
 void bluescsi_debug(uint8_t scsi_id_mask, bool enable);
 void bluescsi_reload();
 void bluescsi_log_to_client(char *message, bool print_local = true);
+
+struct file_entry_flags {
+    bool is_dir:1;
+    bool is_open:1;
+    bool is_contiguous:1;
+    uint8_t reserved:5;
+};
+struct file_entry {
+    char name[MAX_FILENAME_LEN];
+    uint64_t size;
+    file_entry_flags flags;
+};
 
 typedef enum {
     TARGET = 0,

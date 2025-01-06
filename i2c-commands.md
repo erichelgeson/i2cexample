@@ -131,6 +131,17 @@ Server Send len: Fixed 0
 Client Resp len: Fixed 0
 ```
 
+### Dir
+> List contents of given directory on the SD card.
+> Will truncate if over 4096 bytes of data.
+```
+CMD: I2C_CMD_BLUESCSI_DIR_0xBB
+Option: n/a
+SCSI ID: n/a
+Server Send len: 3*MAX_FILENAME_LEN (3 dirs deep)
+Client Resp len: Fixed 4096
+```
+
 ## Data structures:
 ```c++
 typedef enum {
