@@ -472,7 +472,7 @@ void populate_bluescsi_data(const uint8_t refresh_type) {
         while (true)
             ;
     }
-    test_dir();
+    //test_dir();
 }
 
 /**
@@ -496,10 +496,10 @@ void setup_i2c() {
     printf("setup_i2c\n");
     uint baudrate = i2c_init(I2C_INST, I2C_SPEED);
     printf("i2c_init() baudrate set to %d\n", baudrate);
-    gpio_set_function(PICO_DEFAULT_I2C_SDA_PIN, GPIO_FUNC_I2C);
-    gpio_set_function(PICO_DEFAULT_I2C_SCL_PIN, GPIO_FUNC_I2C);
-    gpio_pull_up(PICO_DEFAULT_I2C_SDA_PIN);
-    gpio_pull_up(PICO_DEFAULT_I2C_SCL_PIN);
+    gpio_set_function(GPIO_I2C_SDA, GPIO_FUNC_I2C); // PICO_DEFAULT_I2C_SDA_PIN
+    gpio_set_function(GPIO_I2C_SCL, GPIO_FUNC_I2C); // PICO_DEFAULT_I2C_SCL_PIN
+    gpio_pull_up(GPIO_I2C_SDA);
+    gpio_pull_up(GPIO_I2C_SCL);
     g_screen_available = ssd1306_init(&ssd1306, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_ADDRESS, I2C_INST);
     if (g_screen_available) {
         screen_write("BlueSCSI Web Toolbox", 0, 0, true);

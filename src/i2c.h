@@ -10,6 +10,10 @@
 #define I2C_INST i2c_default ///i2c0
 #define I2C_SPEED 1000000
 
+// Use same GPIO pins as BlueSCSI.
+#define GPIO_I2C_SDA 16
+#define GPIO_I2C_SCL 17
+
 #define BLUESCSI_I2C_ADDRESS 0xBB
 #define I2C_UNSET_ADDRESS 0x00
 
